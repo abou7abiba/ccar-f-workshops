@@ -14,11 +14,11 @@ All three are set in the same fictional company, **Harbor & Pine Home Goods**, s
 | **Primary scenario** | S1 Customer Support Resolution Agent | S3 Multi-Agent Research System | S6 Structured Data Extraction |
 | **Exam Guide exercise** | Exercise 1 (tools, loop, errors, hooks, multi-concern) | Exercise 4 (coordinator, subagents, context passing, error propagation, provenance) | Exercise 3 (schemas, validation/retry, batch, human review) |
 | **Business problem (draft)** | Support chat resolves only 52% of contacts on first touch; refunds break policy | The merchandising team needs sourced market and supplier briefs in hours, not weeks | Supplier invoices and product spec sheets are keyed in by hand; errors reach the catalog |
-| **What gets built** | Support agent "Pine": 5 MCP tools, PreToolUse hook, escalation handoff | Coordinator + search / analysis / synthesis subagents producing a cited brief | Extraction pipeline: tool_use + JSON schema, validation-retry loop, Message Batches run, review queue |
+| **What gets built** | Support agent "Pine": 5 MCP tools (6 after M6), PreToolUse and PostToolUse hooks, a forced handoff, an escalation handoff | Coordinator + search / analysis / synthesis subagents producing a cited brief | Extraction pipeline: tool_use + JSON schema, validation-retry loop, Message Batches run, review queue |
 | **S2 track: Claude Code builds it** | CLAUDE.md, path rules, plan mode | Explore subagent, `/compact`, resume and fork sessions | TDD iteration and input/output examples to refine extraction prompts |
 | **S4 track: productivity tool** | `/new-tool` skill (`context: fork`) | Research skill + custom subagent definitions | Schema-and-fixture generator skill |
 | **S5 track: CI/CD** | `claude -p --json-schema` PR review + `@claude` Action | Scheduled research job with structured output in Actions | Extraction accuracy eval + independent reviewer pass in CI |
-| **Duration** | 3 h + 2 h pre-work | 3 h + pre-work (TBC) | 3 h + pre-work (TBC) |
+| **Duration** | 3 h core, 5–6 h full + 2 h pre-work | 3 h + pre-work (TBC) | 3 h + pre-work (TBC) |
 
 ---
 
@@ -32,13 +32,13 @@ Each workshop is planned and built the same way:
 4. **Guide modules in one template:** 🎯 Objective · 📚 Learn first (linked to [Preparation Resources](preparation-resources.md)) · 🧰 Files · 🛠 Steps (with Claude Code prompts) · ✅ Check · 🔍 Compare with the solution · 🧠 Exam lens (linked simulator questions) · 🆘 Troubleshooting · ➕ Stretch. see Workshop 1.
 5. **Starter and solution on Git branches.** `main` holds the starter (plumbing, `TODO(Mx)` stubs, tests as the spec); `solution` holds the reference, one commit per module, with checkpoint tags `wN-m1` … `wN-mK`.
 6. **Extension tracks.** S2 (Claude Code builds it), S4 (a productivity tool that speeds up this build), S5 (CI/CD with Claude Code).
-7. **Wrap-up.** A definition-of-done checklist plus a 10-question quiz drawn from the [CCAR-F Exam Simulator](CCAR-F_Exam_Simulator.html) bank for that scenario.
+7. **Wrap-up.** A definition-of-done checklist plus exam-format practice: the workshop's practice set in the [CCAR-F Exam Simulator](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html) (every question its modules practise) and a short set of scenario MCQs with distractors, including "where does this rule belong?" questions.
 
 **Shared conventions:**
 
 - **Monorepo.** One repository, one self-contained folder per workshop with its own `src/`, tests, `pyproject.toml`, `CLAUDE.md` and `.claude/`. Students open one workshop folder at a time in VS Code. A short root `CLAUDE.md` holds the shared rules.
 - **Python 3.12 with uv.** `uv sync` once per workshop, then `uv run …`. Each workshop commits its `uv.lock`.
-- **Fully self-paced.** No facilitator: each module has a "Why this matters" section, layered hints, a time box and a test-based self-check. `tools/doctor.py` checks the setup and `tools/progress.py` shows module status.
+- **Fully self-paced.** No facilitator: each module has a "Why this matters" section, layered hints (Nudge → Shape → Answer), a core and a full time box, a test-based self-check that starts at 0 passed, and a "Practise now" link to its simulator set. `tools/doctor.py` checks the setup and `tools/progress.py` shows module status.
 - **Git workflow.** Students work on their own branch from `main`, compare with `solution`, and jump ahead with the checkpoint tags.
 - **CI.** GitHub reads workflows only from the root `.github/workflows/`, so each workshop's workflow files are prefixed (`w1-ci.yml`) and filtered to that workshop's folder.
 - **Diagrams.** Architecture and component views as SVG (arch-diagram-svg skill); sequence diagrams in Mermaid; folder structures as plain-text trees. 
@@ -93,6 +93,24 @@ Each workshop is planned and built the same way:
 | D3 Claude Code | 20% | 6 | 5 / 0 / 1 |
 | D4 Prompts and structured output | 20% | 6 | 0 / 0 / 6 |
 | D5 Context and reliability | 15% | 6 | 2 / 3 / 1 |
+
+**Where W1 practises each primary (P) task statement:**
+
+| TS | Module · step | Tests and evals that check it |
+|---|---|---|
+| 1.1 | M3a steps 2–3: the `stop_reason` loop, `pause_turn`, `refusal` | `test_m3_loop.py` (`test_loop_runs_tools_until_end_turn`, `test_pause_turn_continues_and_refusal_stops`, …) |
+| 1.4 | M4 steps 2–4: the identity gate and the money hook; M2 step 5: a complete, attributed handoff | `test_m4_enforcement.py` (`test_refund_blocked_before_verification`, `test_cap_holds_across_two_refunds_through_hook_and_tool`); `test_handoff_*` in `test_m2_tools.py`; G3, G11, G12 |
+| 1.5 | M4 steps 4–5: PreToolUse deny; normalized output and a PostToolUse audit hook | `test_sdk_hook_returns_deny_decision`, `test_tool_output_is_normalized`, `test_post_tool_use_hook_writes_the_audit_log` |
+| 2.1 | M2 step 4: the confusable pair, written by hand; M5 step 2: prompt and description agree | `test_descriptions_are_written`, `test_confusable_pair_points_at_each_other`, `test_prompt_and_tool_description_agree` |
+| 2.2 | M2 steps 2–4: error categories, retryable flags, empty ≠ error | `test_timeout_is_transient_and_retryable`, `test_refund_outside_window_is_a_business_error`; provided `test_unexpected_handler_errors_are_not_validation` |
+| 2.3 | M3a step 4: `tool_choice` forces the handoff; M3b step 5: `allowed_tools`, no built-ins | `test_blocked_money_action_forces_the_handoff`, `test_sdk_options` |
+| 3.1 | M1 steps 3, 5, 6: project CLAUDE.md, `/memory`, a subfolder CLAUDE.md loading on demand | `test_project_claude_md_has_the_required_sections` (the hierarchy steps are checked with `/memory`) |
+| 3.2 | M6 steps 2–4: the `/new-tool` skill (and `.claude/commands/` in the exam lens) | `test_m6_skill.py`, plus the tests the skill generates |
+| 3.3 | M1 step 4: two path-scoped rules | `test_tools_rule_is_path_scoped`, `test_tests_rule_is_path_scoped` |
+| 3.4 | M1 step 2: the Explore subagent, then plan mode | Self-check with `/context` (no unit test: it's about how you work) |
+| 3.6 | M7 steps 1–5: `claude -p` review with `--json-schema`, read-only tools, sticky comment | `test_m7_ci.py`; the PR's review check |
+| 5.1 | M5 step 5: case facts at the start of the newest turn, only the latest counts; M2 step 3: trimmed output | `test_case_facts_block`, `test_only_the_latest_case_facts_count`, `test_lookup_order_output_is_trimmed`; G18 |
+| 5.2 | M5 steps 2–3 and 7: categorical criteria, examples that don't copy the evals, a holdout set | `test_escalation_criteria_are_explicit`, `test_examples_dont_copy_the_golden_cases`; G6–G8, G11–G17 |
 
 All 4 Exam Guide exercises are covered: Exercise 1 in W1, Exercise 4 in W2 and Exercise 3 in W3. Exercise 2 (Claude Code configuration) runs through the S2/S4/S5 tracks of all three, led by W1.
 

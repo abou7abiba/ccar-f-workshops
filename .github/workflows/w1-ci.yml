@@ -47,3 +47,21 @@ jobs:
       - name: Skip note
         if: env.ANTHROPIC_API_KEY == '' && env.ANTHROPIC_AUTH_TOKEN == ''
         run: echo "No ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN secret, so the smoke eval was skipped."
+
+  # Maintainers: when solution is pushed, check every checkpoint tag (modules up to N pass, later ones
+  # fail, and main starts every module at 0 passed). Learners never push to solution, so this doesn't
+  # run for them.
+  checkpoints:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/solution'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - run: git fetch origin main:main
+      - run: uv run --no-project python tools/retag.py w1 --check

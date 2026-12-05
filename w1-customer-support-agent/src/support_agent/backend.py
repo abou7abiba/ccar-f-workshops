@@ -3,6 +3,11 @@
 Reads data/*.json, keeps an in-memory ledger of refunds, credits and tickets,
 and can inject timeouts so you can practice transient errors.
 
+Like many real payment systems, the ledger stamps records with `created_at` in Unix epoch
+seconds. The tools normalize that (and money amounts) before the model sees it (M4).
+The ledger is the source of truth for money moved in this case: refunded_amount(),
+credited_amount() and the totals below read it, so nothing else has to keep a running sum.
+
   SUPPORT_TODAY   fixed "today" for deterministic date maths (default 2026-12-01)
   SUPPORT_FAULTS  e.g. "lookup_order:1" → the next 1 call to lookup_order times out
 """
@@ -11,7 +16,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
-from datetime import date
+from datetime import date, datetime, time, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -66,10 +71,6 @@ def find_customers(*, email: str | None = None, name: str | None = None, city: s
     return out if (email or name) else []
 
 
-def get_customer_by_id(customer_id: str) -> dict | None:
-    return next((dict(c) for c in _load("customers") if c["customer_id"] == customer_id), None)
-
-
 def get_order(order_id: str) -> dict | None:
     _maybe_fail("lookup_order")
     return next((json.loads(json.dumps(o)) for o in _load("orders") if o["order_id"] == str(order_id)), None)
@@ -86,25 +87,45 @@ credits: list[dict] = []
 tickets: list[dict] = []
 
 
-def refunded_amount(order_id: str) -> float:
-    return round(sum(r["amount"] for r in refunds if r["order_id"] == str(order_id)), 2)
+def _stamp() -> int:
+    """created_at for a ledger record: Unix epoch seconds on the fixed "today" (deterministic)."""
+    noon = datetime.combine(today(), time(12, 0), tzinfo=timezone.utc)
+    return int(noon.timestamp()) + len(refunds) + len(credits) + len(tickets) + len(labels)
+
+
+def _sum(rows: list[dict], order_id: str | None, reasons: tuple[str, ...] | None, exclude: tuple[str, ...]) -> float:
+    return round(sum(r["amount"] for r in rows
+                     if (order_id is None or r["order_id"] == str(order_id))
+                     and (reasons is None or r["reason"] in reasons) and r["reason"] not in exclude), 2)
+
+
+def refunded_amount(order_id: str | None = None, *, reason: str | tuple[str, ...] | None = None,
+                    exclude: tuple[str, ...] = ()) -> float:
+    """Refunded so far: for one order (or the whole case if order_id is None), optionally for some reasons."""
+    return _sum(refunds, order_id, (reason,) if isinstance(reason, str) else reason, exclude)
+
+
+def credited_amount(order_id: str | None = None, *, reason: str | tuple[str, ...] | None = None) -> float:
+    """Store credit issued so far: for one order (or the whole case), optionally for one reason."""
+    return _sum(credits, order_id, (reason,) if isinstance(reason, str) else reason, ())
 
 
 def record_refund(order_id: str, amount: float, reason: str) -> dict:
-    r = {"refund_id": f"RF-{next(_ids):05d}", "order_id": str(order_id), "amount": round(amount, 2), "reason": reason}
+    r = {"refund_id": f"RF-{next(_ids):05d}", "order_id": str(order_id), "amount": amount, "reason": reason,
+         "created_at": _stamp()}
     refunds.append(r)
     return r
 
 
 def record_credit(customer_id: str, order_id: str, amount: float, reason: str) -> dict:
     c = {"credit_id": f"SC-{next(_ids):05d}", "customer_id": customer_id, "order_id": str(order_id),
-         "amount": round(amount, 2), "reason": reason}
+         "amount": amount, "reason": reason, "created_at": _stamp()}
     credits.append(c)
     return c
 
 
 def create_ticket(payload: dict) -> dict:
-    t = {"ticket_id": f"ESC-{next(_ids):05d}", **payload}
+    t = {"ticket_id": f"ESC-{next(_ids):05d}", **payload, "created_at": _stamp()}
     tickets.append(t)
     return t
 
@@ -115,7 +136,7 @@ labels: list[dict] = []
 def create_return_label(order_id: str) -> dict:
     """Used by the get_return_label tool you add in M6."""
     lb = {"label_id": f"RL-{next(_ids):05d}", "order_id": str(order_id), "carrier": "ParcelPine",
-          "qr_code_url": f"https://returns.harborandpine.example/qr/{order_id}"}
+          "qr_code_url": f"https://returns.harborandpine.example/qr/{order_id}", "created_at": _stamp()}
     labels.append(lb)
     return lb
 

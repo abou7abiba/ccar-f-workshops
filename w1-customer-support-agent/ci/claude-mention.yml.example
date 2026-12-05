@@ -15,6 +15,8 @@ jobs:
     env:  # for a custom endpoint: set the ANTHROPIC_BASE_URL variable (and ANTHROPIC_AUTH_TOKEN for a bearer token)
       ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
       ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
+    # contents: write lets Claude push fixes when asked. Only people with write access to the repository
+    # can trigger it: the action checks the commenter's permission before it runs.
     permissions:
       contents: write
       pull-requests: write
@@ -27,5 +29,5 @@ jobs:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY || secrets.ANTHROPIC_AUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}   # an API key only; a bearer token goes in ANTHROPIC_AUTH_TOKEN above
           claude_args: "--max-turns 10 --model ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}"

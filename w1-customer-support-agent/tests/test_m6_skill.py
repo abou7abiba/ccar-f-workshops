@@ -23,7 +23,9 @@ def test_skill_frontmatter():
 
 def test_skill_teaches_the_house_rules():
     body = SKILL.read_text(encoding="utf-8").split("---", 2)[2]
+    assert "TODO" not in body, "finish the skill body"
     assert "_require_verified_for_order" in body and "ToolError" in body and "tests/" in body
+    assert "MONEY_TOOLS" in body, "a new money tool must be added to MONEY_TOOLS (the hook matcher follows it)"
 
 
 def test_generated_tool_exists_and_is_described():

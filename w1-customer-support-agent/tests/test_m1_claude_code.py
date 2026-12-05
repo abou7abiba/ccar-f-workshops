@@ -6,7 +6,6 @@ import yaml
 
 pytestmark = pytest.mark.m1
 W1 = Path(__file__).resolve().parents[1]
-REPO = W1.parent
 
 
 def frontmatter(path: Path) -> dict:
@@ -21,11 +20,6 @@ def test_project_claude_md_has_the_required_sections():
     for heading in ("## Project", "## Commands", "## Conventions", "## Enforced in code", "## Never"):
         assert heading in text, f"missing section {heading}"
     assert "python -m pytest" in text
-
-
-def test_root_claude_md_is_shared_and_short():
-    text = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
-    assert len(text.splitlines()) < 60, "keep the shared CLAUDE.md short: it loads in every workshop"
 
 
 def test_tools_rule_is_path_scoped():

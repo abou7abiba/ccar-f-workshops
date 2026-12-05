@@ -106,18 +106,19 @@ tools, and appends the results as `tool_result` blocks.
 | File | Layer | Responsibility | Status in the starter | You work on it in |
 |---|---|---|---|---|
 | `cli.py` | Channel | Terminal chat; `--raw` switches to your raw loop; `/facts`, `/reset`, `/quit` | Provided | — |
-| `evals/run_evals.py` | Channel | Runs the golden conversations and checks behavior (tools called, escalation, amount refunded) | Provided | M5 (run it) |
+| `evals/run_evals.py` | Channel | Runs the golden conversations (`dev`/`holdout`, `--repeat N`) and checks behavior against the backend ledger (tools called, escalation, money moved, handoff fields); prints traces and business proxies | Provided | M3–M5 (run it) |
 | `config.py`, `.env` | Config | Which model endpoint to use (Anthropic, or a custom Anthropic-compatible endpoint), the credential and the model name; builds the API client and the runtime's environment | Provided; you fill in `.env` | Setup |
 | `agent.py` | Agent | Builds `ClaudeAgentOptions` and runs one turn with `ClaudeSDKClient` | `build_options()` is a stub | **M3b** |
-| `loop_raw.py` | Agent | The same agent on the raw Messages API, driven by `stop_reason` | Loop and `tool_result` building are stubs | **M3a** |
-| `prompts.py` | Agent | System prompt (workflow, policies, escalation criteria, examples) and the case-facts block | Criteria, examples and `build_case_facts()` are TODOs | **M5** |
-| `hooks.py` | Rules | `check_money_action()` (P3 $500 cap, P4 fraud hold) and the SDK `PreToolUse` hook that wraps it | Stubs that allow everything | **M4** |
+| `loop_raw.py` | Agent | The same agent on the raw Messages API, driven by `stop_reason`; forces `escalate_to_human` with `tool_choice` after a blocked money action | Loop and `tool_result` building are stubs | **M3a** |
+| `prompts.py` | Agent | System prompt (workflow, escalation criteria, examples; `<policies>` generated from `data/policies.md`) and the case-facts block | Criteria, examples and `build_case_facts()` are TODOs | **M5** |
+| `hooks.py` | Rules | `check_money_action()` (POL-3 $500 cap, POL-4 fraud hold), the `PreToolUse` hook that wraps it (matcher built from `MONEY_TOOLS`), and the `PostToolUse` audit hook | Stubs that allow everything | **M4** |
+| `policy.py` | Rules | Every limit, once: the cap, the credit, the windows, the verification attempts | Provided | — |
 | `sdk_server.py` | Tools | Wraps every registered tool as an in-process MCP server; marks errors with `is_error` | Provided | — |
-| `tools.py` | Tools | The tool registry: description, JSON schema and handler for each tool; the P1 identity gate; `run_tool()` | `get_customer` done as the worked example; 4 tools, the gate and the timeout mapping are stubs | **M2, M4, M6** |
-| `errors.py` | Tools | `ToolError` with 4 categories (transient, validation, business, permission) and `isRetryable` | Provided | — |
-| `state.py` | Data | One `CaseState` per conversation: verified customer, fraud hold, totals, actions, facts | Provided | — |
+| `tools.py` | Tools | The tool registry: description, JSON schema and handler for each tool; the POL-1 identity gate; the money backstop; output normalization; `run_tool()` (schema check, error mapping) | `get_customer`, `run_tool()` and the backstop done; 4 tools (M2), the gate and normalization (M4) are stubs | **M2, M4, M6** |
+| `errors.py` | Tools | `ToolError` with 5 categories (transient, validation, business, permission, internal) and `isRetryable` | Provided | — |
+| `state.py` | Data | One `CaseState` per conversation: verified customer, fraud hold, verification attempts, actions, facts, denials, audit log; money totals read from the ledger | Provided | — |
 | `backend.py` | Data | Mock Harbor & Pine systems over `data/*.json`; ledger of refunds, credits, tickets, labels; fault injection | Provided | — |
-| `data/` | Data | 8 customers, 15 orders, the policies P1–P9 | Provided | — |
+| `data/` | Data | 8 customers, 15 orders, the policies POL-1 to POL-9 | Provided | — |
 | `CLAUDE.md`, `.claude/rules/` | Dev setup | Instructions Claude Code follows while **you** build (not used by Pine at runtime) | Headings only | **M1** |
 | `.claude/skills/new-tool/` | Dev setup | Your `/new-tool` skill | Template | **M6** |
 | `ci/`, `.github/workflows/w1-*.yml` | Delivery | Tests, smoke eval, Claude PR review, `@claude` mentions | Review step is a stub | **M7** |
@@ -134,10 +135,10 @@ tools, and appends the results as `tool_result` blocks.
 | After | Pine can… | Still missing |
 |---|---|---|
 | Starter | Verify a customer (`get_customer`) | Every other tool, the loop, the rules, the judgment |
-| M2 | Run all five support tools with clear descriptions and structured errors | A loop to drive them; identity isn't enforced yet |
+| M2 | Run all five support tools with clear descriptions, structured errors and one payout per entitlement | A loop to drive them; identity isn't enforced yet |
 | M3 | Hold a conversation, with your raw loop or the SDK | Rules: a $650 refund would go through |
-| M4 | Refuse refunds over $500, money on fraud-hold accounts, and any order of an unverified caller | Judgment: when to escalate, how to handle several issues |
-| M5 | Escalate for the right reasons, handle multi-issue messages, keep key facts in every turn (6/10+ golden cases) | — |
+| M4 | Refuse refunds over $500, money on fraud-hold accounts, and any order of an unverified caller; normalized, audited tool output | Judgment: when to escalate, how to handle several issues |
+| M5 | Escalate for the right reasons, handle multi-issue messages, keep key facts in every turn (enforced golden cases 100%, judgment ≥ 80%) | — |
 | M6 | Create return labels (a tool you generated with your own skill) | — |
 | M7 | Get every pull request tested and reviewed by Claude in CI | — |
 
@@ -147,18 +148,21 @@ tools, and appends the results as `tool_result` blocks.
 
 | Decision | Why | Task statement |
 |---|---|---|
-| Money and identity rules in code (hook, gate), judgment in the prompt | A prompt makes compliance likely; code makes it certain | 1.4, 1.5 |
+| Money and identity rules in code (hook, gate, ledger checks, a backstop), judgment in the prompt | A prompt makes compliance likely; code makes it certain | 1.4, 1.5 |
+| A blocked money action forces the next call to `escalate_to_human` (`tool_choice`) | The handoff is decided in code, not hoped for | 2.3, 1.4 |
+| Tool output normalized in one place; a PostToolUse hook audits it | Consistent formats before the model reasons over them | 1.5 |
+| One source of truth for each number (`policy.py`) and for the policies (`policies.md` → prompt) | The prompt, the tools and the hook can't drift apart | 2.1 |
 | One tool registry feeds both loops | A better description improves every path at once | 2.1 |
 | Errors carry a category and `isRetryable`; a valid empty result is not an error | The model can only recover well if it knows what kind of failure it hit | 2.2 |
 | Only the support tools, no built-ins, no developer settings | Fewer, well-scoped tools make selection reliable and safe | 2.3 |
 | The loop ends on `stop_reason`, with a turn cap only as a safety net | Reply wording and turn counts are unreliable stop signals | 1.1 |
 | A case-facts block in every turn; trimmed tool output | Key facts survive long conversations; less noise in context | 5.1 |
-| Explicit escalation criteria plus 2–4 targeted examples | Categorical rules cut wrong escalations better than "be careful" | 4.1, 4.2, 5.2 |
+| Explicit escalation criteria plus 2–4 targeted examples, measured on a `holdout` set the examples never saw | Categorical rules cut wrong escalations better than "be careful"; a holdout shows whether they generalize | 4.1, 4.2, 5.2 |
 
 ## 6. What's simplified compared with production
 
-- **State** lives in one module-level object because the workshop runs one case per process. A real service would key `CaseState` by session ID and store it outside the process.
-- **The backend** is JSON files with an in-memory ledger. Real systems need idempotent refunds and audit logs.
+- **State** lives in one module-level object because the workshop runs one case per process. A real service would key `CaseState` by session ID and store it outside the process (Workshop 2 needs that, for parallel subagents).
+- **The backend** is JSON files with an in-memory ledger. Real systems need idempotent refunds and a durable audit log.
 - **Identity** is a two-factor check against mock data, not real authentication.
 - **Tools** run in-process. To share them with other agents or apps (for example Claude Desktop), you'd run them as a standalone MCP server instead.
 
@@ -167,8 +171,11 @@ tools, and appends the results as `tool_result` blocks.
 | Term | Meaning here |
 |---|---|
 | Agentic loop | Call the model → if it asks for tools, run them and send back the results → repeat until `end_turn` |
-| `stop_reason` | Why the model stopped: `tool_use` (run tools and continue), `end_turn` (finished), `max_tokens` (cut off) |
+| `stop_reason` | Why the model stopped: `tool_use` (run tools and continue), `pause_turn` (continue), `end_turn` (finished), `max_tokens` (cut off), `refusal` (declined) |
+| `tool_choice` | How free the model is on one request: `auto`, `any`, a named `tool`, or `none` |
 | MCP server | The component that exposes tools to the agent; here an in-process server named `support` |
 | PreToolUse hook | Your code that runs before a tool call and can allow it or deny it with a reason |
+| PostToolUse hook | Your code that runs after a tool call and sees its result (here: the audit log) |
+| Ledger | The backend's record of refunds, credits and tickets: the truth about money moved in a case |
 | Case facts | A short block of verified facts (customer, amounts, actions) added to every message |
-| Golden conversations | The 10 acceptance cases in `evals/golden.yaml`, checked on behavior, not wording |
+| Golden conversations | The 18 acceptance cases in `evals/golden.yaml` (10 `dev`, 8 `holdout`), checked on behavior, not wording |

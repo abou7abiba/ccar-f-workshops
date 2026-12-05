@@ -41,6 +41,8 @@ Practice: [P1](#p1) · [P2](#p2) · [P3](#p3) · [P4](#p4) · [P5](#p5) · [P6](
 
 ---
 
+<a id="deltas"></a>
+
 ## 2. ⚠️ Read first: where the Exam Guide and current docs disagree
 
 The Exam Guide was written against mid-2026 product behavior, and the docs have changed since. **On the exam, answer the way the Exam Guide states it.** Use the current docs for hands-on work.
@@ -84,7 +86,7 @@ These fill the precise "knowledge of" bullets that the courses skim. Many exam d
 |---|---|---|---|---|
 | <a id="r11"></a>**R11** | **Claude Code docs** | **D2 D3 D5**, D1 D4 | • [Memory / CLAUDE.md: hierarchy, `@import`, `.claude/rules/` with `paths:`, `/memory`](https://code.claude.com/docs/en/memory)<br>• [Skills: SKILL.md frontmatter, commands merged into skills](https://code.claude.com/docs/en/skills)<br>• [Subagents: built-in Explore, custom subagents](https://code.claude.com/docs/en/sub-agents)<br>• [MCP: scopes, `.mcp.json`, `${VAR}` expansion](https://code.claude.com/docs/en/mcp)<br>• [How Claude Code works: agentic loop, built-in tools](https://code.claude.com/docs/en/how-claude-code-works)<br>• [Headless / CLI: `-p`, `--output-format json`, `--json-schema`](https://code.claude.com/docs/en/headless)<br>• [Best practices: plan mode, verification by a fresh context, `/compact`](https://code.claude.com/docs/en/best-practices)<br>• [Common workflows: `--resume`, plan mode](https://code.claude.com/docs/en/common-workflows) | ~3 h |
 | <a id="r12"></a>**R12** | **Claude Agent SDK docs** | **D1**, D2 D5 | • [Overview: agent loop, built-in tools](https://code.claude.com/docs/en/agent-sdk/overview)<br>• [Subagents: AgentDefinition, tool restriction, parallel spawns](https://code.claude.com/docs/en/agent-sdk/subagents)<br>• [Hooks: PreToolUse / PostToolUse](https://code.claude.com/docs/en/agent-sdk/hooks)<br>• [Sessions: resume, `fork_session`](https://code.claude.com/docs/en/agent-sdk/sessions) | ~2 h |
-| <a id="r13"></a>**R13** | **Claude API docs** | **D1 D2 D4**, D5 | • [Implement tool use: agentic loop, `tool_choice` auto/any/tool/none](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)<br>• [Structured outputs and strict tool use](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)<br>• [Batch processing: 50% cost, 24 h window, `custom_id`](https://platform.claude.com/docs/en/build-with-claude/batch-processing)<br>• [Prompting best practices: clarity, examples, XML, chaining, long-context ordering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/multishot-prompting) | ~2.5 h |
+| <a id="r13"></a>**R13** | **Claude API docs** | **D1 D2 D4**, D5 | • [Implement tool use: agentic loop, `tool_choice` auto/any/tool/none](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)<br>• [Structured outputs and strict tool use](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)<br>• [Batch processing: 50% cost, 24 h window, `custom_id`](https://platform.claude.com/docs/en/build-with-claude/batch-processing)<br>• [Prompting best practices: clarity, examples, XML, chaining, long-context ordering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | ~2.5 h |
 | <a id="r14"></a>**R14** | **MCP specification** | **D2**, D5 | • [Tools: `isError`, tool result errors vs protocol errors](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)<br>• [Resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) | 30 min |
 
 ### Optional (only if a domain diagnostic shows a gap)
@@ -104,6 +106,25 @@ These fill the precise "knowledge of" bullets that the courses skim. Many exam d
 | Claude 101 | It covers the end-user app and assumes no experience. You already have the experience the exam expects |
 | MCP: Advanced topics | Transports, sampling and hosting. Deploying or hosting MCP servers is out of scope |
 
+### If you came through the partner learning path
+
+The Claude Architect learning path on the partner academy lists its own courses. Some of them are the
+resources above under another name, so you can skip what you've done. (Based on the path page as read
+on 2026-12-05, which showed only partly. Courses whose content wasn't visible are marked as such.)
+
+| Path course | Same as, or closest to | Where it helps in the workshops |
+|---|---|---|
+| Claude Code 101 | [R16](#r16) (optional) | W1 M1, M6, M7 |
+| Introduction to Model Context Protocol | [R4](#r4) (Tier 1) | W1 M2, M3b (the in-process MCP server) |
+| Introduction to subagents | [R6](#r6) (Tier 1) | W1 M6 (`context: fork`); mainly W2 |
+| Claude Platform 101 / Claude Platform & Model Foundations | Not listed here; [R2](#r2) is the API course | W1 M3a (Messages API, `stop_reason`) |
+| AI Fluency for Builders | Not listed here (the "AI Fluency" course under *Skip* is a different one) | — |
+| Product Foundations · Deployment Architecture · Delivery Methodology | Not listed here; content not visible | Likely closer to the Architect – Professional level |
+
+If you've done the path's MCP and subagents courses, you've covered R4 and R6: go straight to R2, R3 and
+the Tier-2 docs. The workshops assume R13 and R12 more than any path course, so read their listed pages
+either way.
+
 ---
 
 ## 4. Question bank and practice resources (free)
@@ -116,7 +137,7 @@ These fill the precise "knowledge of" bullets that the courses skim. Many exam d
 | <a id="p4"></a>**P4** | **ahmdhsn-dev/ccaf-study-guide** | Concept map, **mock-exam trap guide**, **anti-patterns catalog**, API/product FAQ, links to more mocks | Author scored **910/1000** (Jul 2026) | [GitHub: ahmdhsn-dev/ccaf-study-guide](https://github.com/ahmdhsn-dev/ccaf-study-guide) |
 | <a id="p5"></a>**P5** | **CyberSkill CCAF practice** | Untimed practice plus a free weekly timed mock (guest quota). Independent, not affiliated with Anthropic | The 910 scorer called it "closest to the real exam". He went from 850 to 950+ before booking | [CyberSkill CCAF practice](https://practice.cyberskill.world/practice/ccaf) |
 | <a id="p6"></a>**P6** | **sarveshtalele/claude-architect-exam-guide** | Prompt pack and Claude skill that turn Claude into a practice-question coach, plus a free 10-Q domain diagnostic (third party) | 194 ★ | [GitHub: sarveshtalele/claude-architect-exam-guide](https://github.com/sarveshtalele/claude-architect-exam-guide) |
-| <a id="p7"></a>**P7** | **CCAR-F Exam Simulator** (this repo) | Three 60-question tests in the exam's blueprint, practice and exam modes, per-option explanations | Built for this series | [CCAR-F Exam Simulator](CCAR-F_Exam_Simulator.html) |
+| <a id="p7"></a>**P7** | **CCAR-F Exam Simulator** (this repo) | Three 60-question tests in the exam's blueprint, a mixed test, practice and exam modes, per-option explanations, and a short practice set per workshop module (`#set=w1-m2` and so on) | Built for this series | [CCAR-F Exam Simulator (online)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html) · [local copy](CCAR-F_Exam_Simulator.html) |
 
 **Avoid:** "real exam questions" or "dumps" sites promoted in comment sections (Certifiedumps, itexamspro and similar). They're unverified and against the exam policy.
 

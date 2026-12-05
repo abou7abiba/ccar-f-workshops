@@ -20,6 +20,7 @@ jobs:
       CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
       CLAUDE_EVAL_MODEL: ${{ vars.CLAUDE_EVAL_MODEL || 'claude-haiku-5-5' }}
       GH_TOKEN: ${{ github.token }}
+      CLAUDE_CODE_VERSION: "2.1.337"   # pinned so a CLI update can't change the review overnight
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,7 +30,7 @@ jobs:
           node-version: "22"
       - uses: astral-sh/setup-uv@v6
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
       - name: Review the diff with a fresh Claude instance
         working-directory: w1-customer-support-agent
         run: |
@@ -37,7 +38,9 @@ jobs:
           # TODO(M7): run Claude Code headless on the diff and save JSON to /tmp/review.json:
           #   - claude -p with the prompt from ci/review_prompt.md, the diff on stdin
           #   - JSON output that follows ci/review_schema.json (two flags)
-          #   - only read-only tools (Read, Grep, Glob), a --max-turns cap, and a --model
+          #   - only read-only tools: pre-approve Read, Grep, Glob (--allowedTools) AND deny the rest
+          #     (--disallowedTools "Bash,Edit,Write,WebFetch,WebSearch"): the diff is untrusted input
+          #   - a --max-turns cap and a --model
           echo "TODO(M7): review step not written yet" && exit 1
       - name: Post the findings
         working-directory: w1-customer-support-agent

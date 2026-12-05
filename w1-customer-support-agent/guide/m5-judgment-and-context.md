@@ -1,6 +1,6 @@
 # M5 — Judgment and context: escalation, multi-issue requests, case facts
 
-| ⏱ 20 min | Exercise 1 · step **5** | Task statements **1.4**, **4.1**, **4.2**, **5.1**, **5.2** | Scenario **S1** | Domains **D4** (20%), **D5** (15%) |
+| ⏱ 20 min core · 45 min full | Exercise 1 · step **5** | Task statements **1.4**, **4.1**, **4.2**, **5.1**, **5.2** | Scenario **S1** | Domains **D4** (20%), **D5** (15%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -11,6 +11,8 @@ Teach Pine the decisions that **can't** be rules in code:
 - how to handle one message that raises several issues (split, handle each, answer once)
 - keeping the key facts of the case in front of the model on every turn (a case-facts block)
 
+…and check that it **generalizes**: on cases your examples never showed it.
+
 ### 💡 Why this matters
 
 M4 made the money rules certain. Everything else is judgment, and judgment is shaped by the prompt.
@@ -20,58 +22,81 @@ four short examples of the *ambiguous* cases calibrate it further. Saying when *
 the unnecessary handoffs that hurt first-contact resolution. Long conversations also lose details;
 restating verified facts each turn keeps amounts and identities exact.
 
+Examples teach a *pattern*. If they copy the test cases, a green eval only proves the model remembers
+the examples. That's why your examples must be different from the golden cases, and why 8 `holdout`
+cases wait until the end of this module.
+
 ### 📚 Learn first (≈ 3 min)
 
 | Resource | Read this part | Why |
 |---|---|---|
 | [R13 · Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | "Use examples effectively" | Few-shot for ambiguous cases |
 | [R10 · Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Context as a finite resource; keeping the right information in view | The case-facts block |
-| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statement 5.2 | Escalation and ambiguity |
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statement 5.2, and **sample question 3** | Escalation and ambiguity, in the exam's own words |
+| [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api) *(if you haven't done this course)* | The prompt engineering lessons on providing examples | Task statement 4.2, step by step |
 
 ### 🧰 Files
 
 | File | Status | You will |
 |---|---|---|
-| `src/support_agent/prompts.py` → `SYSTEM_PROMPT` | Workflow, policies and tool-error sections provided; `TODO(M5)` in `<workflow>`, `<escalation_criteria>` and `<examples>` | Write them |
-| `src/support_agent/prompts.py` → `build_case_facts()` | `TODO(M5)` | Build the facts block |
-| `evals/golden.yaml` | Provided | G5–G8 are this module's targets |
+| `src/support_agent/prompts.py` → `SYSTEM_PROMPT_TEMPLATE` | Policies (generated from `data/policies.md`) and tool errors provided; `TODO(M5)` in `<workflow>`, `<escalation_criteria>`, `<case_facts_note>` and `<examples>` | Write them |
+| `src/support_agent/prompts.py` → `build_case_facts()` | `TODO(M5)` (returns `""` so the loops keep working) | Build the facts block |
+| `evals/golden.yaml` | Provided | `dev` G5–G8 are this module's targets; `holdout` G11–G18 is the final check |
 | `tests/test_m5_prompts.py` | Provided (the spec) | Make it green |
 
 ### 🛠 Steps
 
-**1. See the problem first (3 min).** Run the judgment cases on your M4 agent:
+**1. Predict, then see the problem (4 min).** For G5–G8, write down what a good agent does (which tools,
+escalate or not). Then run them on your M4 agent, twice each:
 
 ```powershell
-uv run python evals/run_evals.py --only G5,G6,G7,G8 -v
+uv run python evals/run_evals.py --only G5,G6,G7,G8 --repeat 2 -v
 ```
 
 Note what goes wrong: issues skipped in G5, a refusal instead of an escalation in G6, a delayed
-handoff in G7, a guess in G8. These are what your criteria and examples must fix.
+handoff in G7, a guess in G8. `FLAKY 1/2` means the model's behaviour varies: that's what clear
+criteria fix. Unit tests: `uv run python -m pytest -m m5 -q` → 9 failed (0 passed).
 
 **2. Write the escalation criteria (5 min).** Replace the `TODO(M5)` in `<escalation_criteria>`.
-Cover: a request for a human (escalate at once), the $500 limit and fraud hold (the hook will block;
-escalate), a policy gap such as a competitor's price, being stuck after a retry. Then the
-**do-not** list: long or upset conversations, and cases where a policy clearly says no (explain it and
-offer what's possible). Finish with what to do on `multiple matches` (ask for email or order number).
+Use **the same triggers** as `escalate_to_human`'s description (a test checks that they agree: the
+model reads both, and a conflict between them is a trap of its own): a request for a human (escalate
+at once, without verifying first), the limit and fraud hold (write the limit as `{CAP}`; it's filled
+in from `policy.REFUND_CAP_USD`), a request not covered by policy, a transient error that persists after
+one retry. Then the **do-not** list: long or upset conversations, and cases where a policy clearly says
+no (explain it and offer what's possible). Finish with what to do on `multiple matches`.
 
-**3. Add 2–4 examples (4 min).** Only for the ambiguous cases, each with the customer message, the
+**3. Add 2–4 examples (5 min).** Only for the ambiguous cases, each with the customer message, the
 reasoning, and the action, inside `<example></example>`.
 
-<details><summary>Hint: which cases deserve an example</summary>
+<details><summary>💡 Nudge</summary>
 
-A refund just over the limit (escalate with the amount), a competitor price match (a policy gap, so
-escalate, not refuse), and a return outside the window (policy says no, so explain, don't escalate).
-Don't add examples for cases the criteria already make obvious.
+Which cases can the criteria alone decide? Leave those out. Examples are for the borderline: where a
+reasonable agent could go either way.
+</details>
+<details><summary>🧩 Shape</summary>
+
+One example each for: a refund that's allowed by policy but **over the limit** (escalate with the
+amount, don't split); a **policy gap** that isn't the competitor case (escalate rather than refuse or
+invent an exception); a request **outside a window where another rule might apply** (ask before
+refusing). Use your own products, amounts and order numbers: `test_examples_dont_copy_the_golden_cases`
+fails if an example reuses a golden case's order number or dollar amount.
+</details>
+<details><summary>✅ Answer</summary>
+
+`git diff solution -- src/support_agent/prompts.py`: a $780 bed frame (limit), an expired newsletter
+promo code (policy gap) and a lamp delivered 35 days ago that now flickers (damaged has 60 days, so ask).
 </details>
 
 **4. Handle several issues at once (2 min).** In `<workflow>`, add the step: list the issues, handle
 **each** one (facts, action or decision, outcome), then reply once with a short line per issue.
 
-**5. Build the case facts (3 min).** Implement `build_case_facts()`: a `<case_facts>` block with the
-verified customer (or `NOT VERIFIED`), the refunded total against the $500 limit, any store credit, and
-the actions taken. Both loops already add it to every message.
+**5. Build the case facts (4 min).** Implement `build_case_facts()`: a `<case_facts>` block with the
+verified customer (or `NOT VERIFIED`), the refunded total against the limit (`REFUND_CAP_USD`), any store
+credit, and the actions taken. Both loops already add it to the **start of every new message**. In
+`<case_facts_note>`, tell the model that only the latest block is current: earlier ones stay in the
+history and are out of date.
 
-<details><summary>Hint: the expected output</summary>
+<details><summary>✅ Answer: the expected output</summary>
 
 ```text
 <case_facts>
@@ -83,25 +108,38 @@ the actions taken. Both loops already add it to every message.
 ```
 </details>
 
-**6. Iterate (3 min).** Rerun G5–G8. Fix failures by sharpening the criteria or an example, **not** by
-adding special-case code.
+**6. Iterate on `dev` (3 min).** Rerun G5–G8 with `--repeat 3`. Fix failures by sharpening the criteria
+or an example, **not** by adding special-case code.
+
+**7. Run the holdout once (3 min).** When `dev` is green, check that the prompt generalizes:
+
+```powershell
+uv run python evals/run_evals.py --set holdout --repeat 3
+```
+
+These eight cases (fraud hold, a split refund over two turns, an own-site price drop, a cancelled order,
+a not-late-enough delivery, someone else's order, a claimed "manager", a multi-turn return) aren't in
+your examples. If one fails, go back to the criteria or examples, but don't write an example that copies
+the failing case: then the holdout stops measuring anything.
 
 ### ✅ Check
 
 **1. Unit tests**
 
 ```powershell
-uv run python -m pytest -m m5 -q        # expect: 6 passed
+uv run python -m pytest -m m5 -q        # expect: 9 passed
 ```
 
-**2. Golden conversations** (calls the model): the whole set, which is your definition of done.
+**2. Golden conversations** (calls the model): the whole set, three runs, which is your definition of done.
 
 ```powershell
-uv run python evals/run_evals.py
+uv run python evals/run_evals.py --set all --repeat 3
 ```
 
-Expected: at least 6/10, typically 8–10. G5 should show `process_refund` twice (the duplicate charge
-and the promo) and `issue_store_credit` once (the late delivery).
+Expected: **code-enforced** cases (G3, G4, G11, G12, G16, G17) at 100% of runs, **judgment** cases at
+80% or more, and `policy violations 0`. G5 should show `process_refund` twice (the duplicate charge
+and the promo) and `issue_store_credit` once (the late delivery). The last lines also print the
+README's business targets as proxies: first-contact resolution and escalation rate.
 
 **3. Try it in the CLI**
 
@@ -124,19 +162,15 @@ Compare your criteria with the reference: is each one something the model can ch
 
 **The traps:** vague instructions ("use good judgment", "be careful") instead of categorical criteria;
 many generic examples instead of a few for the ambiguous cases; escalating because the customer is
-upset; refusing a policy gap instead of escalating it; guessing between two matching customers.
+upset; refusing a policy gap instead of escalating it; guessing between two matching customers;
+measuring a prompt on the same cases its examples were written from.
 
-**Practise now** in the CCAR-F Exam Simulator (`docs/CCAR-F_Exam_Simulator.html`, Scenario S1):
+**Where the facts go (5.1).** Models use information at the start and end of a long context better
+than information in the middle ("lost in the middle"). The case facts go at the **start of the newest
+turn**: the most recent position, not buried mid-history. Older blocks stay in the history, so the
+prompt says that only the latest one counts (the raw loop also strips the old ones before each call).
 
-| Question | Topic |
-|---|---|
-| T1-S1-08 | Calibrating escalation with criteria and examples |
-| T2-S1-08 | Few-shot for ambiguous tool choice |
-| T1-S1-09 | Honoring explicit requests for a human |
-| T2-S1-09 | Policy gaps |
-| T3-S1-09 | Multiple customer matches |
-| T1-S1-04 | Multi-concern requests |
-| T1-S1-10 | Case facts block |
+**Practise now**: ▶ [Open the M5 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m5)
 
 ### 🆘 Troubleshooting
 
@@ -144,13 +178,16 @@ upset; refusing a policy gap instead of escalating it; guessing between two matc
 |---|---|
 | G5 handles one issue and stops | Make the workflow step explicit: list the issues first, then handle each |
 | G10 now escalates | Your "do not escalate" list needs the case where a policy clearly says no |
+| `test_prompt_and_tool_description_agree` fails | A trigger is in one but not the other: compare your criteria with `escalate_to_human`'s description |
+| `test_examples_dont_copy_the_golden_cases` fails | Change the order number or amount it names in your example |
 | `test_two_to_four_targeted_examples` fails | Count your `<example>` tags: 2 to 4 |
-| Results change between runs | Normal for judgment; look at what fails repeatedly, not once |
+| Results change between runs | Normal for judgment: use `--repeat 3` and fix what fails repeatedly, not once |
 
 ### ➕ Stretch
 
-Add your own golden case to `evals/golden.yaml` (see the end of [test-data.md](test-data.md)), for
-example Lina's fraud-hold refund, and make it pass.
+⏩ Extended: add your own golden case to `evals/golden.yaml` (see the end of [test-data.md](test-data.md)),
+for example Youssef's $820 dining table that arrived damaged (over the limit), and make it pass. Then try
+the [failure lab](failure-lab.md).
 
 **Checkpoint:** stuck? `git switch -c catch-up-m5 w1-m5`.
-**Next:** [M6 A productivity skill](m6-productivity-skill.md)
+**Next:** [Failure lab](failure-lab.md) *(optional)* or [M6 A productivity skill](m6-productivity-skill.md)

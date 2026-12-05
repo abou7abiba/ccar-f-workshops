@@ -2,6 +2,11 @@
 
   uv run --no-project python tools/retag.py w1            # tag each "w1-mN:" commit on solution as w1-mN
   uv run --no-project python tools/retag.py w1 --check    # verify the expected test results at every tag
+
+--check runs each module's tests at main and at every checkpoint commit, and expects:
+  - on main: every module at 0 passed (no test is green before the learner does the work)
+  - at wN-mK: modules 1..K all pass, later modules don't
+  - each wN-mK tag points at its "wN-mK:" commit
 """
 from __future__ import annotations
 
@@ -17,6 +22,11 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def _has_tag(name: str) -> bool:
+    return subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{name}"], cwd=REPO,
+                          capture_output=True).returncode == 0
+
+
 def module_commits(ws: str) -> dict[int, str]:
     found = {}
     for line in git("log", "--format=%H %s", "main..solution").splitlines():
@@ -26,10 +36,16 @@ def module_commits(ws: str) -> dict[int, str]:
     return dict(sorted(found.items()))
 
 
-def passes(workdir: Path, marker: str) -> bool:
+def run_marker(workdir: Path, marker: str) -> tuple[bool, int]:
+    """(all passed, number passed) for one pytest marker."""
     out = subprocess.run(["uv", "run", "python", "-m", "pytest", "-m", marker, "-q", "-p", "no:cacheprovider"],
                          cwd=workdir, capture_output=True, text=True)
-    return out.returncode == 0
+    passed = int(m.group(1)) if (m := re.search(r"(\d+) passed", out.stdout)) else 0
+    return out.returncode == 0, passed
+
+
+def passes(workdir: Path, marker: str) -> bool:
+    return run_marker(workdir, marker)[0]
 
 
 def check(ws: str, commits: dict[int, str]) -> int:
@@ -38,17 +54,24 @@ def check(ws: str, commits: dict[int, str]) -> int:
     git("worktree", "add", "--force", str(tmp), "main")
     problems = 0
     try:
-        for ref, done in [("main", 0)] + [(f"{ws}-m{n}", n) for n in commits]:
+        for n, sha in commits.items():
+            tag = git("rev-parse", "-q", "--verify", f"refs/tags/{ws}-m{n}^{{commit}}") if _has_tag(f"{ws}-m{n}") else ""
+            if tag != sha:
+                print(f"{ws}-m{n} tag points at {tag[:9] or 'nothing'}, expected {sha[:9]}!  (run retag.py {ws})")
+                problems += 1
+        for label, ref, done in [("main", "main", 0)] + [(f"{ws}-m{n}", sha, n) for n, sha in commits.items()]:
             subprocess.run(["git", "checkout", "-q", "--detach", ref], cwd=tmp, check=True)
             wdir = tmp / folder.name
             subprocess.run(["uv", "sync", "-q"], cwd=wdir, check=True)
             row = []
             for n in commits:
-                ok = passes(wdir, f"m{n}")
+                ok, passed = run_marker(wdir, f"m{n}")
                 expected = n <= done
-                row.append(("✅" if ok else "❌") + ("" if ok == expected else "!"))
-                problems += ok != expected
-            print(f"{ref:<8} provided={'✅' if passes(wdir, 'provided') else '❌'}  " + " ".join(
+                bad = ok != expected or (done == 0 and passed > 0)     # main: nothing green before the work
+                row.append(("✅" if ok else "❌") + (f"({passed} passed)" if done == 0 and passed else "")
+                           + ("!" if bad else ""))
+                problems += bad
+            print(f"{label:<8} provided={'✅' if passes(wdir, 'provided') else '❌'}  " + " ".join(
                 f"m{n}{s}" for n, s in zip(commits, row)))
     finally:
         git("worktree", "remove", "--force", str(tmp))
@@ -57,6 +80,8 @@ def check(ws: str, commits: dict[int, str]) -> int:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     ws = sys.argv[1] if len(sys.argv) > 1 else "w1"
     commits = module_commits(ws)
     if not commits:

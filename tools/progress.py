@@ -26,6 +26,8 @@ def run_module(ws: Path, marker: str) -> tuple[int, int]:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # ✅ and → print on any console, even redirected to a file
     prefix = sys.argv[1] if len(sys.argv) > 1 else "w"
     for ws in sorted(p.parent for p in REPO.glob(f"{prefix}*-*/pyproject.toml")):
         print(f"\n{ws.name}")

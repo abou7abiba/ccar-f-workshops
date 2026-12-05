@@ -1,0 +1,47 @@
+name: w1 · Claude PR review (claude -p)
+on:
+  pull_request:
+    paths: ["w1-customer-support-agent/**"]
+concurrency:
+  group: w1-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:  # endpoint settings: repository variables + secrets, same names as .env
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'anthropic' }}
+      ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+      CLAUDE_EVAL_MODEL: ${{ vars.CLAUDE_EVAL_MODEL || 'claude-haiku-5-5' }}
+      GH_TOKEN: ${{ github.token }}
+      CLAUDE_CODE_VERSION: "2.1.337"   # pinned so a CLI update can't change the review overnight
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Review the diff with a fresh Claude instance
+        working-directory: w1-customer-support-agent
+        run: |
+          git diff "origin/${{ github.base_ref }}...HEAD" -- . > /tmp/pr.diff
+          # TODO(M7): run Claude Code headless on the diff and save JSON to /tmp/review.json:
+          #   - claude -p with the prompt from ci/review_prompt.md, the diff on stdin
+          #   - JSON output that follows ci/review_schema.json (two flags)
+          #   - only read-only tools: pre-approve Read, Grep, Glob (--allowedTools) AND deny the rest
+          #     (--disallowedTools "Bash,Edit,Write,WebFetch,WebSearch"): the diff is untrusted input
+          #   - a --max-turns cap and a --model
+          echo "TODO(M7): review step not written yet" && exit 1
+      - name: Post the findings
+        working-directory: w1-customer-support-agent
+        run: python3 ci/post_review.py /tmp/review.json --pr ${{ github.event.pull_request.number }}

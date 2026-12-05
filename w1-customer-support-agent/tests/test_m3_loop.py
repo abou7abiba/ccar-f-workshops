@@ -1,12 +1,12 @@
-"""M3 spec: the agentic loop (Exercise 1 step 2 · task statement 1.1). A fake client stands in
+"""M3 spec: the agentic loop (Exercise 1 step 2 · task statements 1.1, 2.3). A fake client stands in
 for the API, so these tests are free and deterministic."""
 import json
 from types import SimpleNamespace as NS
 
 import pytest
 
-from support_agent import loop_raw
 from conftest import TEST_CFG
+from support_agent import loop_raw
 from support_agent.agent import build_options
 
 pytestmark = pytest.mark.m3
@@ -89,3 +89,38 @@ def test_sdk_options():
     assert o.setting_sources == [], "isolate the agent from your own CLAUDE.md and settings"
     assert o.system_prompt and o.max_turns
     assert o.env["ANTHROPIC_BASE_URL"] == "https://api.anthropic.com", "pass the endpoint settings: env=sdk_env(cfg)"
+
+
+def test_hook_is_registered_on_the_agent():
+    hooks = build_options(cfg=TEST_CFG).hooks or {}
+    assert "PreToolUse" in hooks and "PostToolUse" in hooks, "pass hooks=HOOKS (you write the hooks in M4)"
+
+
+def test_blocked_money_action_forces_the_handoff(monkeypatch):
+    """2.3 tool_choice: after a policy denial, the NEXT request must call escalate_to_human."""
+    monkeypatch.setattr(loop_raw, "check_money_action",
+                        lambda name, args, cs: "BLOCKED by policy POL-3: test" if "refund" in name else None)
+    client = FakeClient(
+        NS(stop_reason="tool_use", content=[tool_use("t1", "process_refund", order_id="1043", amount=650, reason="return")]),
+        NS(stop_reason="tool_use", content=[tool_use("t2", "escalate_to_human", issue_summary="Refund above limit",
+                                                     root_cause="above the $500 limit", amount_involved=650,
+                                                     actions_taken=[], recommended_action="Approve", priority="normal")]),
+        NS(stop_reason="end_turn", content=[text("A specialist will follow up.")]),
+    )
+    result = loop_raw.run_conversation("refund 650", client=client)
+    assert "tool_choice" not in client.calls[0], "let the model choose freely at first (auto)"
+    assert client.calls[1].get("tool_choice") == {"type": "tool", "name": "escalate_to_human"}
+    assert "tool_choice" not in client.calls[2], "back to auto once the handoff is done"
+    assert result.tool_calls == ["process_refund", "escalate_to_human"]
+
+
+def test_pause_turn_continues_and_refusal_stops():
+    client = FakeClient(NS(stop_reason="pause_turn", content=[text("Working on it")]),
+                        NS(stop_reason="end_turn", content=[text("Done.")]))
+    result = loop_raw.run_conversation("hi", client=client)
+    assert result.reply == "Done." and len(client.calls) == 2
+    assert client.calls[1]["messages"][-1]["role"] == "assistant"      # the paused turn goes back as is
+    client = FakeClient(NS(stop_reason="refusal", content=[]))
+    result = loop_raw.run_conversation("something harmful", client=client)
+    assert result.stop_reason == "refusal" and result.reply and len(client.calls) == 1
+

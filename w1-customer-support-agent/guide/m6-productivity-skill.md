@@ -1,6 +1,6 @@
 # M6 — A productivity skill: let Claude Code add tools the house way
 
-| ⏱ 15 min | Exercise 1: — | Task statements **3.2** (2.5 stretch) | Scenario **S4** Developer productivity | Domain **D3** (20%) |
+| ⏱ 15 min core · 25 min full | Exercise 1: — | Task statements **3.2** (2.5 stretch) | Scenario **S4** Developer productivity | Domain **D3** (20%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -28,6 +28,7 @@ knowledge) is a classic exam question.
 |---|---|---|
 | [R11 · Claude Code skills](https://code.claude.com/docs/en/skills) | Where skills live, and the frontmatter fields | The fields you'll write |
 | [R5 · Introduction to Agent Skills](https://anthropic.skilljar.com/introduction-to-agent-skills) | The lesson on when to use a skill (optional) | Skills vs CLAUDE.md vs subagents |
+| [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action) *(if you haven't done this course)* | The lesson on custom commands | Commands and skills, as the exam sees them |
 
 ### 🧰 Files
 
@@ -44,13 +45,17 @@ knowledge) is a classic exam question.
 **1. Read the spec (1 min).**
 
 ```powershell
-uv run python -m pytest -m m6 -q
+uv run python -m pytest -m m6 -q        # expect: 5 failed (0 passed)
 ```
 
 **2. Write the frontmatter (3 min).** In `SKILL.md`, fill in `description` and `argument-hint`, and add
 `context: fork` and `allowed-tools`.
 
-<details><summary>Hint: a frontmatter that works</summary>
+<details><summary>💡 Nudge</summary>
+
+R11 skills page: the frontmatter reference table. `test_skill_frontmatter` lists the fields it checks.
+</details>
+<details><summary>✅ Answer: a frontmatter that works</summary>
 
 ```yaml
 ---
@@ -65,9 +70,28 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash(uv run python -m pytest *)
 
 **3. Write the steps (5 min).** Replace the body's `TODO(M6)` with numbered steps Claude follows:
 what to read first, where the new section goes, the description and schema rules, calling
-`_require_verified_for_order`, raising `ToolError`, logging actions, `MONEY_TOOLS` for money tools, a
-`tests/test_tool_<name>.py` file marked `m6`, running it, and what to report back. Your
-`.claude/rules/tools.md` from M1 is a good starting point.
+`_require_verified_for_order`, raising `ToolError`, logging actions, `MONEY_TOOLS` and `_money_backstop()`
+for money tools (limits from `policy.py`), a `tests/test_tool_<name>.py` file marked `m6`, running it,
+and what to report back. Your `.claude/rules/tools.md` from M1 is a good starting point.
+
+<details><summary>🧩 Shape</summary>
+
+```markdown
+# Add a support tool: $ARGUMENTS
+
+1. Read … (the worked example, the policies, the tools rule)
+2. Add a section before … with `@register(name, description, schema)`: …
+3. In the handler: …
+4. If the tool moves money: …
+5. Write `tests/test_tool_<name>.py` …
+6. Run … and fix until green.
+7. Reply with: …
+```
+</details>
+<details><summary>✅ Answer</summary>
+
+`git diff solution -- .claude/skills/new-tool/SKILL.md`
+</details>
 
 **4. Use it (5 min).** In Claude Code (restart it, or open a new session, so the skill is picked up), type:
 
@@ -89,10 +113,11 @@ uv run python -m pytest -m m6 -q
 **1. Unit tests**
 
 ```powershell
-uv run python -m pytest -m m6 -q        # expect: 9 passed (5 for the skill, 4 the skill wrote)
+uv run python -m pytest -m m6 -q        # expect: 5 passed for the skill, plus however many tests your skill wrote
+                                         # (the reference skill wrote 4, so 9 in total)
 ```
 
-**2. Golden conversations:** run all ten again; the new tool shouldn't change any result.
+**2. Golden conversations:** run the `dev` set again; the new tool shouldn't change any result.
 
 ```powershell
 uv run python evals/run_evals.py
@@ -120,18 +145,21 @@ identity gate isn't.
 skill; a verbose skill without `context: fork` that floods the main conversation; personal skills in
 `~/.claude/skills/` for something the team needs (use the project's `.claude/skills/`).
 
-**Practise now** in the CCAR-F Exam Simulator (`docs/CCAR-F_Exam_Simulator.html`):
+**Commands and skills.** A team slash command can live in `.claude/commands/new-tool.md` or in
+`.claude/skills/new-tool/SKILL.md`: both create `/new-tool`. Current docs have merged commands into
+skills, but the Exam Guide's answer for "a slash command the whole team gets from the repo" is
+**`.claude/commands/`** (personal ones go in `~/.claude/commands/`). A skill adds what a plain command
+can't: its own frontmatter (`context: fork`, `allowed-tools`) and supporting files.
 
-| Question | Topic |
-|---|---|
-| T2-S2-02 | `context: fork` for verbose skills |
-| T3-S2-02 | Skills vs CLAUDE.md |
-| T1-S4-04 | `allowed-tools` in skill frontmatter |
-| T2-S4-04 | `argument-hint` |
-| T3-S4-04 | Personal skill variants |
+**Practise now**: ▶ [Open the M6 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m6)
 
-**Guide vs current docs:** the Exam Guide describes `allowed-tools` as *restricting* the skill's tools;
-current docs describe it as *pre-approving* them. Answer the exam as the guide says.
+**Guide vs current docs:**
+
+- The Exam Guide describes `allowed-tools` as *restricting* the skill's tools; current docs describe it
+  as *pre-approving* them. Answer the exam as the guide says. (M7 meets the same question for the CLI
+  flag `--allowedTools`.)
+- The Exam Guide's home for team slash commands is `.claude/commands/`; current docs merge commands
+  into skills. Answer `.claude/commands/` on the exam.
 
 ### 🆘 Troubleshooting
 
@@ -143,7 +171,7 @@ current docs describe it as *pre-approving* them. Answer the exam as the guide s
 
 ### ➕ Stretch (task statement 2.5)
 
-Ask Claude Code, without the skill: *"Using only Grep and Glob, find every place that would need to
+⏩ Extended: ask Claude Code, without the skill: *"Using only Grep and Glob, find every place that would need to
 change if we renamed `issue_store_credit`."* Notice which tool it uses for file names (Glob) and which
 for contents (Grep).
 

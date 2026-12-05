@@ -2,7 +2,7 @@
 
 ## Project
 TODO(M1): two or three sentences: what this agent does, for which (fictional) company, with which
-tools and backend, and where the policies live (data/policies.md).
+tools and backend, and where the policies (POL-1…POL-9, data/policies.md) and their limits (policy.py) live.
 
 ## Commands
 - Install: `uv sync`

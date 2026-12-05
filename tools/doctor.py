@@ -53,8 +53,10 @@ def check_endpoint(ws: Path, flags: list[str]) -> None:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # ✅ and → print on any console, even redirected to a file
     print(f"Checking {REPO}\n")
-    report(sys.version_info >= (3, 11), "Python", sys.version.split()[0], "install Python 3.12: uv python install 3.12")
+    report(sys.version_info >= (3, 12), "Python", sys.version.split()[0], "install Python 3.12: uv python install 3.12")
     uv = run("uv", "--version")
     report(bool(uv), "uv", uv or "not found", "winget install --id=astral-sh.uv -e   (then open a new terminal)")
     git = run("git", "--version")

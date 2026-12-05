@@ -4,11 +4,13 @@
   python -m support_agent.cli --raw    # your raw Messages API loop (M3a)
 
 Commands: /facts shows the case-facts block, /reset starts a new case, /quit exits.
+Under each reply you see the tools called, and any hook denial or tool error.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import sys
 
 from . import state
 from .config import ConfigError, load_config
@@ -20,7 +22,14 @@ DIM, RESET = "\033[2m", "\033[0m"
 def _show(result) -> None:
     if result.tool_calls:
         print(f"{DIM}  tools: {' → '.join(result.tool_calls)}{RESET}")
-    print(f"Pine: {result.reply}\n")
+    for t in getattr(result, "trace", []):
+        if t.get("denied_by_hook"):
+            print(f"{DIM}  hook denied {t['tool']} {t.get('input')}{RESET}")
+        elif t.get("is_error"):
+            print(f"{DIM}  {t['tool']} → {t.get('errorCategory', 'error')}{RESET}")
+    if getattr(result, "is_error", False):
+        print(f"{DIM}  turn ended with an error: {result.subtype}{RESET}")
+    print(f"Pine: {result.reply or '(no text reply)'}\n")
 
 
 def raw_chat() -> None:
@@ -34,7 +43,10 @@ def raw_chat() -> None:
             state.reset(); history = []; print("(new case)\n"); continue
         if text == "/facts":
             print(build_case_facts(state.current()), "\n"); continue
-        result = run_conversation(text, history=history)
+        try:
+            result = run_conversation(text, history=history)
+        except NotImplementedError as e:
+            print(f"{DIM}  (not built yet: {e}){RESET}\n"); continue
         history = result.messages
         _show(result)
 
@@ -53,10 +65,15 @@ async def sdk_chat() -> None:
                     print("(new case)\n"); break
                 if text == "/facts":
                     print(build_case_facts(state.current()), "\n"); continue
-                _show(await ask(client, text))
+                try:
+                    _show(await ask(client, text))
+                except NotImplementedError as e:
+                    print(f"{DIM}  (not built yet: {e}){RESET}\n")
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")       # arrows and ✓ print correctly on Windows consoles
     parser = argparse.ArgumentParser(description="Chat with the Harbor & Pine support agent")
     parser.add_argument("--raw", action="store_true", help="use the raw Messages API loop")
     args = parser.parse_args()

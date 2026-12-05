@@ -3,6 +3,9 @@ import os
 import pytest
 
 os.environ.setdefault("SUPPORT_TODAY", "2026-12-01")
+# A bug in a tool handler raises in the tests (with its traceback) instead of becoming an "internal"
+# error payload that a test could mistake for the error it expects.
+os.environ.setdefault("SUPPORT_RAISE_TOOL_BUGS", "1")
 
 from support_agent import state  # noqa: E402
 from support_agent.config import load_config  # noqa: E402

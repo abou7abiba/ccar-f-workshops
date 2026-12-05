@@ -1,12 +1,13 @@
 # M3 — The agentic loop: by hand, then with the Agent SDK
 
-| ⏱ 25 min | Exercise 1 · step **2** | Task statements **1.1**, **2.3** (1.7 stretch) | Scenario **S1** | Domain **D1** (27%) |
+| ⏱ 25 min core · 40 min full | Exercise 1 · step **2** | Task statements **1.1**, **2.3** (1.7 stretch) | Scenario **S1** | Domain **D1** (27%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
 
-- **M3a (10 min):** write the loop that drives Pine on the raw Messages API: call the model, run every
-  tool it asks for, send the results back, and stop on `stop_reason`, never on anything else.
+- **M3a (15 min):** write the loop that drives Pine on the raw Messages API: call the model, run every
+  tool it asks for, send the results back, and stop on `stop_reason`, never on anything else. When a
+  money action is blocked by policy, **force** the next call to hand off with `tool_choice`.
 - **M3b (15 min):** run the same agent on the Claude Agent SDK, which runs that loop for you, and
   configure it safely.
 
@@ -19,19 +20,27 @@ Ending the loop because the reply "sounds finished", or after a fixed number of 
 wrong answers. The Agent SDK does all this for you; building it once makes the SDK's behaviour (and the
 exam's questions about it) obvious.
 
+`tool_choice` decides how free the model is on one request: `auto` (it chooses, the default), `any`
+(it must call *some* tool), `{"type": "tool", "name": …}` (it must call *that* tool) and `none` (no
+tools). After the hook blocks a refund, "please escalate" in a message is a hope; forcing
+`escalate_to_human` on the next request makes the handoff happen in code.
+
 ### 📚 Learn first (≈ 3 min)
 
 | Resource | Read this part | Why |
 |---|---|---|
 | [R13 · Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | Returning `tool_result` blocks (`tool_use_id`, `is_error`) | The exact message shapes |
 | [R12 · Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) | What the SDK runs for you, and the main options | M3b |
+| [R13 · Implement tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) | "Forcing tool use" (`tool_choice`) | Step 4 |
 | [R12 · Agent SDK custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) | In-process MCP servers and `allowed_tools` | Why the tools are named `mcp__support__…` |
+| [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api) *(if you haven't done this course)* | The tool use lessons, up to running several tools in a loop | The same loop, step by step (task statement 1.1) |
+| [R4 · Introduction to MCP](https://anthropic.skilljar.com/introduction-to-model-context-protocol) *(if you haven't done this course)* | The lessons on defining tools in a server | What `sdk_server.py` builds for M3b |
 
 ### 🧰 Files
 
 | File | Status | You will |
 |---|---|---|
-| `src/support_agent/loop_raw.py` → `execute_tool_calls()`, `run_conversation()` | `TODO(M3)` | Build the `tool_result` blocks and the `stop_reason` branches |
+| `src/support_agent/loop_raw.py` → `execute_tool_calls()`, `run_conversation()` | `TODO(M3)` (`run_conversation` raises `NotImplementedError`) | Build the `tool_result` blocks, the `stop_reason` branches and the forced handoff |
 | `src/support_agent/agent.py` → `build_options()` | `TODO(M3)` (prompt, model and endpoint already set) | Add the server, allowed tools, no built-ins, hooks, no settings, a turn cap |
 | `src/support_agent/sdk_server.py`, `config.py`, `cli.py` | Provided | Read `sdk_server.py`: how the registry becomes MCP tools |
 | `tests/test_m3_loop.py` | Provided (the spec) | Make it green. It uses a **fake client**, so it's free |
@@ -43,43 +52,86 @@ exam's questions about it) obvious.
 **1. Read the spec (2 min).** Open `tests/test_m3_loop.py` and read `FakeClient` and the first two tests.
 They script the model's responses and check what your loop sends back.
 
+```powershell
+uv run python -m pytest -m m3 -q        # expect: 9 failed (0 passed)
+```
+
 **2. Return the tool results (3 min).** In `execute_tool_calls()`, append one `tool_result` block per
 `tool_use` block.
 
-<details><summary>Hint: the block shape</summary>
+<details><summary>💡 Nudge</summary>
+
+R13 "Handle tool calls": the block has four keys, and its id must match the `tool_use` block's id.
+</details>
+<details><summary>✅ Answer</summary>
 
 ```python
-{"type": "tool_result", "tool_use_id": block.id, "content": json.dumps(payload), "is_error": is_error}
+results.append({"type": "tool_result", "tool_use_id": block.id,
+                "content": json.dumps(payload), "is_error": is_error})
 ```
 
 All the results of one assistant turn go back together in **one** user message.
 </details>
 
 **3. Branch on `stop_reason` (5 min).** Replace the `TODO(M3)` in `run_conversation()`:
-`tool_use` → run the tools, append the results, loop again; `end_turn` → return the reply;
-`max_tokens` → return the text marked as cut off; anything else → raise.
+`tool_use` → run the tools, append the results, loop again; `pause_turn` → loop again (the API paused a
+long turn; sending the history back resumes it); `end_turn` → return the reply; `max_tokens` → return
+the text marked as cut off; `refusal` → return `REFUSAL_REPLY` and stop; anything else → raise. Only
+`tool_use` and `pause_turn` mean "the model isn't done": everything else ends the turn.
 
-```powershell
-uv run python -m pytest -m m3 -k "not sdk" -q
+<details><summary>💡 Nudge</summary>
+
+The docstring at the top of `loop_raw.py` lists the five stop reasons and what each one means.
+</details>
+<details><summary>🧩 Shape</summary>
+
+```python
+if response.stop_reason == "tool_use":
+    ...                                     # run the tools, append ONE user message
+    continue
+if response.stop_reason == "pause_turn":
+    continue
+if response.stop_reason in ("end_turn", "stop_sequence"):
+    return TurnResult(...)
+...                                         # max_tokens, refusal, anything else
 ```
-
-<details><summary>Hint: why the SAFETY_LIMIT loop isn't the stop condition</summary>
+</details>
+<details><summary>Why the SAFETY_LIMIT loop isn't the stop condition</summary>
 
 `for _ in range(SAFETY_LIMIT)` only stops a runaway loop (for example a tool that always fails). In
 normal operation the loop ends on `end_turn`. On the exam, an iteration cap as the *main* way to stop is
 a wrong answer.
 </details>
 
+**4. Force the handoff after a blocked money action (5 min, task statement 2.3).** In the `tool_use`
+branch, compare `len(state.current().denials)` before and after `execute_tool_calls()`. If it grew, a
+money action was just blocked by policy (you'll write that rule in M4; the test fakes it): set
+`tool_choice = FORCE_HANDOFF` for the **next** request, otherwise back to `None` (auto).
+
+```powershell
+uv run python -m pytest -m m3 -k "not sdk and not hook" -q
+```
+
+<details><summary>✅ Answer</summary>
+
+```python
+denials_before = len(state.current().denials)
+messages.append({"role": "user", "content": execute_tool_calls(response.content, tool_calls, trace)})
+tool_choice = FORCE_HANDOFF if len(state.current().denials) > denials_before else None
+continue
+```
+</details>
+
 **M3b — the Agent SDK**
 
-**4. Configure the agent (8 min).** Complete `build_options()` from its docstring. Each option has a reason:
+**5. Configure the agent (8 min).** Complete `build_options()` from its docstring. Each option has a reason:
 
 | Option | Why |
 |---|---|
 | `mcp_servers={SERVER_NAME: build_server()}` | Your tools, as an in-process MCP server |
 | `allowed_tools=["mcp__support__*"]` | Pre-approve only your support tools |
 | `tools=[]` | Remove Claude Code's built-in tools: a support agent has no use for Bash or Edit |
-| `hooks=HOOKS` | Wired now, implemented in M4 |
+| `hooks=HOOKS` | Wired now (PreToolUse and PostToolUse), implemented in M4 |
 | `setting_sources=[]` | Don't load your developer CLAUDE.md or settings into Pine |
 | `max_turns=12` | A safety cap, like `SAFETY_LIMIT` |
 
@@ -87,21 +139,23 @@ a wrong answer.
 uv run python -m pytest -m m3 -q
 ```
 
-**5. Run both loops for real (5 min).** This calls the model:
+**6. Run both loops for real (5 min).** This calls the model. **Predict first:** write down the tool
+sequence you expect for G1 ("where is my order?") and G2 (a $120 return). Then run:
 
 ```powershell
 uv run python evals/run_evals.py --only G1,G2 --engine raw -v
 uv run python evals/run_evals.py --only G1,G2 -v
 ```
 
-Compare the tool sequences: they should be the same, because both loops use the same tools and prompt.
+`-v` prints every tool call with its input and result. Compare with your prediction, and compare the two
+loops: the sequences should match, because both use the same tools and prompt.
 
 ### ✅ Check
 
 **1. Unit tests**
 
 ```powershell
-uv run python -m pytest -m m3 -q        # expect: 6 passed
+uv run python -m pytest -m m3 -q        # expect: 9 passed
 ```
 
 **2. Golden conversations** (calls the model)
@@ -121,6 +175,8 @@ G10 is refused by the business error you wrote in M2, and Pine should explain th
 | `And can I return it?` (same session) | Yes, within 30 days of delivery: the agent remembers the context |
 | `/reset`, then `I need a refund for order 1042 right now.` | ⚠️ Before M4 Pine may look up or even refund the order without identity. M4 fixes this |
 
+Under each reply the CLI prints the tools called, and any tool error or hook denial.
+
 ```powershell
 uv run python -m support_agent.cli          # Agent SDK
 uv run python -m support_agent.cli --raw    # your raw loop
@@ -138,15 +194,21 @@ git diff solution -- src/support_agent/loop_raw.py src/support_agent/agent.py
 condition; sending only the latest tool result instead of the full history; giving a narrow agent the
 full built-in toolset.
 
-**Practise now** in the CCAR-F Exam Simulator (`docs/CCAR-F_Exam_Simulator.html`, Scenario S1):
+**`tool_choice`, side by side:**
 
-| Question | Topic |
-|---|---|
-| T1-S1-01 | Agentic loop termination |
-| T3-S1-01 | Iteration caps vs `stop_reason` |
-| T2-S1-01 | Returning tool results to the model |
-| T3-S1-10 | Passing complete history |
-| T3-S1-07 | Scoped cross-role tools |
+| Value | The model must… | Use it when |
+|---|---|---|
+| `{"type": "auto"}` (default) | decide freely: a tool or plain text | normal turns |
+| `{"type": "any"}` | call some tool, its choice | you need structured output but several schemas fit |
+| `{"type": "tool", "name": "escalate_to_human"}` | call exactly this tool | the next step is decided in code, like this handoff |
+| `{"type": "none"}` | not call tools | you want a plain-text answer |
+
+The Agent SDK has no `tool_choice` option: there, the hook's deny reason redirects the model to
+`escalate_to_human`, which is why that reason must say what to do next.
+**Guide vs current docs:** current docs say forced (`tool`) and `any` aren't supported together with
+extended thinking. On the exam, answer as the Exam Guide says: forcing a tool guarantees that call.
+
+**Practise now**: ▶ [Open the M3 practice set (10 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m3)
 
 ### 🆘 Troubleshooting
 
@@ -158,7 +220,7 @@ full built-in toolset.
 
 ### ➕ Stretch (task statement 1.7)
 
-In `cli.py`, print `result.session_id` after each turn, then look up `resume` in the
+⏩ Extended: in `cli.py`, print `result.session_id` after each turn, then look up `resume` in the
 [sessions page](https://code.claude.com/docs/en/agent-sdk/sessions) and resume a conversation after
 restarting the CLI. When would you `fork_session` instead?
 

@@ -7,15 +7,17 @@ developer's own Claude Code settings.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient, ResultMessage,
-                              ToolUseBlock)
+                              ToolResultBlock, ToolUseBlock, UserMessage)
 
 from . import state
 from .config import ModelConfig, load_config, sdk_env
-from .hooks import HOOKS, short_name
+from .hooks import HOOKS, _payload_of, short_name
 from .prompts import SYSTEM_PROMPT, build_case_facts
 from .sdk_server import SERVER_NAME, build_server
+
 
 def build_options(model: str | None = None, cfg: ModelConfig | None = None) -> ClaudeAgentOptions:
     """TODO(M3): configure the agent. Add to ClaudeAgentOptions (R12 → Agent SDK overview, custom tools):
@@ -41,20 +43,35 @@ class TurnResult:
     tool_calls: list[str] = field(default_factory=list)
     cost_usd: float | None = None
     session_id: str | None = None
+    is_error: bool = False             # the SDK reports a failed turn here (e.g. subtype error_max_turns)
+    subtype: str | None = None
+    trace: list[dict[str, Any]] = field(default_factory=list)   # each tool call: input, result, errors, denials
 
 
 async def ask(client: ClaudeSDKClient, text: str) -> TurnResult:
-    """Send one customer message on an open client and collect the agent's turn."""
+    """Send one customer message on an open client and collect the agent's turn (PROVIDED)."""
     await client.query(f"{build_case_facts(state.current())}\n\n{text}")
-    result = TurnResult(reply="")
+    result, pending = TurnResult(reply=""), {}
     async for message in client.receive_response():
         if isinstance(message, AssistantMessage):
             for block in message.content:
                 if isinstance(block, ToolUseBlock):
                     result.tool_calls.append(short_name(block.name))
+                    pending[block.id] = {"tool": short_name(block.name), "input": block.input}
+                    result.trace.append(pending[block.id])
+        elif isinstance(message, UserMessage) and isinstance(message.content, list):
+            for block in message.content:
+                if isinstance(block, ToolResultBlock) and block.tool_use_id in pending:
+                    payload, is_error = _payload_of({"content": block.content, "is_error": block.is_error})
+                    entry = pending[block.tool_use_id]
+                    entry.update(result=payload, is_error=bool(is_error),
+                                 denied_by_hook="BLOCKED by policy" in str(payload))
+                    if isinstance(payload, dict) and payload.get("errorCategory"):
+                        entry["errorCategory"] = payload["errorCategory"]
         elif isinstance(message, ResultMessage):
             result.reply = message.result or ""
             result.cost_usd, result.session_id = message.total_cost_usd, message.session_id
+            result.is_error, result.subtype = message.is_error, message.subtype
     return result
 
 
