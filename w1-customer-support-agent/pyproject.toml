@@ -1,0 +1,32 @@
+[project]
+name = "harbor-pine-support-agent"
+version = "0.1.0"
+description = "CCAR-F Workshop 1: a customer support resolution agent (Scenario 1)"
+requires-python = ">=3.11"
+dependencies = ["claude-agent-sdk>=0.2", "anthropic>=0.60", "pyyaml>=6", "python-dotenv>=1"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "provided: tests for the provided plumbing (green from the start)",
+  "m1: Module 1 - Claude Code setup",
+  "m2: Module 2 - tools and structured errors",
+  "m3: Module 3 - the agentic loop",
+  "m4: Module 4 - enforcement in code",
+  "m5: Module 5 - judgment and context",
+  "m6: Module 6 - productivity skill",
+  "m7: Module 7 - CI/CD",
+]

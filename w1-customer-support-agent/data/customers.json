@@ -1,0 +1,10 @@
+[
+  {"customer_id": "C001", "name": "Omar Haddad", "email": "omar.haddad@example.com", "phone_last4": "4417", "city": "Austin", "tier": "standard", "fraud_hold": false},
+  {"customer_id": "C002", "name": "Sara Ali", "email": "sara.ali@example.com", "phone_last4": "2290", "city": "Austin", "tier": "plus", "fraud_hold": false},
+  {"customer_id": "C003", "name": "Sara Ali", "email": "s.ali@example.net", "phone_last4": "8803", "city": "Austin", "tier": "standard", "fraud_hold": false},
+  {"customer_id": "C004", "name": "Lina Mostafa", "email": "lina.m@example.com", "phone_last4": "5521", "city": "Denver", "tier": "standard", "fraud_hold": true},
+  {"customer_id": "C005", "name": "Daniel Reyes", "email": "daniel.reyes@example.com", "phone_last4": "6630", "city": "Seattle", "tier": "plus", "fraud_hold": false},
+  {"customer_id": "C006", "name": "Mei Chen", "email": "mei.chen@example.com", "phone_last4": "1908", "city": "Boston", "tier": "standard", "fraud_hold": false},
+  {"customer_id": "C007", "name": "Youssef Nabil", "email": "y.nabil@example.com", "phone_last4": "7712", "city": "Chicago", "tier": "standard", "fraud_hold": false},
+  {"customer_id": "C008", "name": "Grace Okafor", "email": "grace.okafor@example.com", "phone_last4": "3156", "city": "Atlanta", "tier": "plus", "fraud_hold": false}
+]

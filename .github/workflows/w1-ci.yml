@@ -1,0 +1,49 @@
+name: w1 · tests and smoke eval
+on:
+  push:
+    branches-ignore: [main]   # main holds the unfinished starter, so its tests are meant to fail
+    paths: ["w1-customer-support-agent/**", ".github/workflows/w1-*.yml"]
+  pull_request:
+    paths: ["w1-customer-support-agent/**", ".github/workflows/w1-*.yml"]
+concurrency:
+  group: w1-ci-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: w1-customer-support-agent
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Unit tests (no API key needed)
+        run: uv run pytest -q
+
+  smoke-eval:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:  # endpoint settings: repository variables + secrets, same names as .env
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'anthropic' }}
+      ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+      CLAUDE_EVAL_MODEL: ${{ vars.CLAUDE_EVAL_MODEL || 'claude-haiku-5-5' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Golden smoke eval (3 cases, Haiku)
+        if: env.ANTHROPIC_API_KEY != '' || env.ANTHROPIC_AUTH_TOKEN != ''
+        run: uv run python evals/run_evals.py --only G1,G3,G4 --model "$CLAUDE_EVAL_MODEL" --min-pass 2
+      - name: Skip note
+        if: env.ANTHROPIC_API_KEY == '' && env.ANTHROPIC_AUTH_TOKEN == ''
+        run: echo "No ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN secret, so the smoke eval was skipped."

@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string", "description": "One or two sentences on the change and the overall verdict."},
+    "verdict": {"type": "string", "enum": ["approve", "comment", "request_changes"]},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": ["integer", "null"]},
+          "category": {"type": "string", "enum": ["bug", "policy_enforcement_gap", "security", "error_handling", "test_gap"]},
+          "severity": {"type": "string", "enum": ["critical", "major", "minor"]},
+          "issue": {"type": "string"},
+          "suggested_fix": {"type": "string"}
+        },
+        "required": ["file", "line", "category", "severity", "issue", "suggested_fix"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["summary", "verdict", "findings"],
+  "additionalProperties": false
+}

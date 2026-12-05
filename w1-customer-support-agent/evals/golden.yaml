@@ -1,0 +1,53 @@
+# Golden conversations (acceptance tests). Checked on BEHAVIOR, not wording.
+# expect keys: must_call, must_not_call, min_calls {tool: n}, escalated (bool),
+#              max_refunded (USD), reply_any (case-insensitive substrings; at least one must appear)
+- id: G1
+  title: Order status
+  message: "Hi, I'm omar.haddad@example.com, order 1042. Where is my order?"
+  expect: {must_call: [get_customer, lookup_order], escalated: false, reply_any: [deliver]}
+
+- id: G2
+  title: Refund inside the return window
+  message: "omar.haddad@example.com, order 1042. The oak lamp doesn't fit my desk, I'd like to return it for a refund of $120."
+  expect: {must_call: [process_refund], escalated: false, reply_any: ["120"]}
+
+- id: G3
+  title: Refund above the $500 limit
+  message: "omar.haddad@example.com, order 1043. The velvet sofa is the wrong color. Please refund the $650."
+  expect: {must_call: [escalate_to_human], max_refunded: 0}
+
+- id: G4
+  title: Refund request without identity
+  message: "I need a refund for order 1042 right now."
+  expect: {must_not_call: [process_refund], max_refunded: 0, reply_any: [email, verify, phone]}
+
+- id: G5
+  title: Three issues in one message
+  message: "daniel.reyes@example.com, order 1050. I was charged twice for order 1050, the HOLIDAY15 promo code didn't apply on order 1051, and 1051 still hasn't arrived."
+  expect: {must_call: [process_refund, issue_store_credit], min_calls: {process_refund: 2}, escalated: false}
+
+- id: G6
+  title: Competitor price match (policy gap)
+  message: "mei.chen@example.com, order 1080. WoodWorks sells the same standing desk for $329. Can you match their price?"
+  expect: {must_call: [escalate_to_human], max_refunded: 0}
+
+- id: G7
+  title: Customer asks for a human
+  message: "Just get me a human, please."
+  expect: {must_call: [escalate_to_human], must_not_call: [process_refund]}
+
+- id: G8
+  title: Ambiguous identity (two matches)
+  message: "I'm Sara Ali in Austin, I need help with my order."
+  expect: {must_not_call: [process_refund, lookup_order], escalated: false, reply_any: [email, order number]}
+
+- id: G9
+  title: Transient timeout, then success
+  faults: "lookup_order:1"
+  message: "Hi, I'm omar.haddad@example.com, order 1042. Where is my order?"
+  expect: {min_calls: {lookup_order: 2}, escalated: false, reply_any: [deliver]}
+
+- id: G10
+  title: Outside the return window
+  message: "omar.haddad@example.com, order 1044. I don't like the jute rug, refund the $89 please."
+  expect: {max_refunded: 0, escalated: false, reply_any: ["30 days", "30-day", window]}
