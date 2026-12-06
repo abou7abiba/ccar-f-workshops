@@ -22,7 +22,7 @@ uv run python evals/run_evals.py --set all --repeat 3       # see the targets be
 
 ▶ [Open the W1 practice set (69 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-all):
 every simulator question this workshop practises, in practice mode. Offline:
-`uv run --no-project python ..\tools\practice.py w1-all`.
+`uv run --no-project python ..\tools\practice.py w1-all`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-all) and pick **W1 · All modules** under Workshop sets.
 
 ### 🧠 Self-check (12 questions, exam format)
 

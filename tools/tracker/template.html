@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Progress Tracker — Claude Certified Architect – Foundations</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1d1b; --muted:#6b6a65; --line:#e4e2db; --soft:#efede6;
+    --core:#c2410c; --docs:#1d4ed8; --opt:#78716c; --prac:#15803d; --hands:#b45309;
+    --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --heat0:#f1efe8; --heat:#15803d;
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141413; --panel:#1f1f1d; --ink:#ecebe6; --muted:#a3a29b; --line:#33322e; --soft:#2a2a27;
+      --core:#fb923c; --docs:#60a5fa; --opt:#a8a29e; --prac:#4ade80; --hands:#fbbf24; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+      --heat0:#262624; --heat:#22c55e; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  a{color:inherit}
+  header{padding:22px 28px 10px;max-width:1440px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .val{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+  .kpi .hint{color:var(--muted);font-size:12px}
+  .bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar>i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink);font:inherit}
+  .seg button.on{background:var(--ink);color:var(--panel)}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+  .btn:hover{border-color:var(--muted)}
+  label.tog{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--muted)}
+  .spacer{flex:1}
+  main{max-width:1440px;margin:0 auto;padding:8px 28px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+  @media (max-width:1050px){ main{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(2,1fr)} .side{position:static!important} }
+  .group{margin-bottom:18px}
+  .ghead{display:flex;align-items:baseline;gap:10px;margin:6px 2px 8px}
+  .ghead h2{font-size:15px;margin:0}
+  .ghead .gmeta{color:var(--muted);font-size:12px}
+  .gtag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:5px;color:#fff}
+  .card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);transition:background .4s}
+  .card.done{opacity:.72}
+  .card.flash{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+  .row{display:flex;gap:10px;align-items:flex-start}
+  .chk{width:18px;height:18px;margin-top:2px;accent-color:var(--ok);flex:none;cursor:pointer}
+  .rid{font-weight:700;font-size:12px;border:1px solid var(--c);color:var(--c);border-radius:6px;padding:1px 6px;flex:none;margin-top:1px}
+  .rbody{flex:1;min-width:0}
+  .rtitle{font-weight:600}
+  .rtitle a{text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+  .rtitle a:hover{border-bottom-color:var(--ink)}
+  .card.done .rtitle a{text-decoration:line-through}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;color:var(--muted);font-size:12px}
+  .chip{font-size:11px;font-weight:650;border-radius:5px;padding:1px 6px;border:1px solid var(--line)}
+  .chip.P{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .chip.S{color:var(--muted)}
+  .time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+  .why{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .when{color:var(--ok);font-size:12px;font-weight:600}
+  .pages{list-style:none;margin:8px 0 0;padding:0;border-top:1px dashed var(--line)}
+  .pages li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .pages li:last-child{border-bottom:0}
+  .pages li.done a{text-decoration:line-through;color:var(--muted)}
+  .pages input{margin-top:3px;accent-color:var(--ok);cursor:pointer}
+  .mini{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle}
+  .mini>i{display:block;height:100%;background:var(--ok)}
+  .side{position:sticky;top:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .panel h3{font-size:14px;margin:0 0 2px}
+  .panel .ph{color:var(--muted);font-size:12px;margin:0 0 10px}
+  table.heat{width:100%;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+  table.heat th{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:2px}
+  table.heat th.rh{text-align:left;white-space:nowrap}
+  table.heat td{text-align:center;border-radius:6px;padding:8px 2px;font-size:12px;font-weight:650;cursor:default;position:relative}
+  table.heat td.na{background:transparent!important;color:var(--line);font-weight:400}
+  table.heat td.muted{outline:1px dashed var(--line);outline-offset:-1px}
+  table.heat td.tot{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;margin-top:8px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  .drow{padding:8px 0;border-top:1px solid var(--line)}
+  .drow:first-of-type{border-top:0}
+  .dtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .dname{font-weight:600}
+  .dw{color:var(--muted);font-size:12px;font-weight:500}
+  .dnum{font-variant-numeric:tabular-nums;font-weight:650}
+  .bars2{display:grid;grid-template-columns:62px 1fr 44px;gap:4px 8px;align-items:center;font-size:11.5px;color:var(--muted);margin-top:4px}
+  .bars2 .bar{margin:0}
+  .bar.drill>i{background:var(--hands)}
+  details summary{cursor:pointer;color:var(--muted);font-size:12px;margin-top:4px;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";}
+  details[open] summary::before{content:"▾ ";}
+  .ts{display:grid;grid-template-columns:18px 34px 1fr;gap:6px;font-size:12.5px;padding:3px 0}
+  .ts .st{font-size:13px}
+  .ts .num{font-weight:650;font-variant-numeric:tabular-nums}
+  .ts .need{color:var(--muted);font-size:11.5px}
+  .ref{cursor:pointer;border-bottom:1px dotted currentColor;color:var(--docs);background:none;border-top:0;border-left:0;border-right:0;padding:0;font:inherit}
+  .warnflag{color:var(--warn)}
+  .gotcha{font-size:12.5px}
+  .gotcha li{margin:4px 0}
+  .foot{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
+  .hidden{display:none!important}
+  input[type=file]{display:none}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mtab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .mtab th,.mtab td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:center;vertical-align:top}
+  .mtab th{color:var(--muted);font-weight:600;font-size:11px}
+  .mtab td.l,.mtab th.l{text-align:left}
+  .mtab .main{font-weight:700;color:var(--ink)}
+  .mtab .track{color:var(--muted)}
+  .pill{display:inline-block;border-radius:5px;padding:0 5px;font-size:11px;font-weight:650;border:1px solid var(--line)}
+  .pill.P{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .pill.planned{color:var(--muted);font-style:italic}
+  .mod{font-size:12px;color:var(--muted);margin-top:2px}
+  .mod .ref{font-size:12px}
+  .planned-card{opacity:.7}
+  .mtab .ref{text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCAR-F Progress Tracker</h1>
+  <p class="sub">Claude Certified Architect – Foundations · minimum free resource path + developer workshops · progress is saved in this browser</p>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Weighted readiness</div><div class="val" id="k-ready">0%</div><div class="bar"><i id="k-ready-bar" style="width:0"></i></div><div class="hint">Task statements learned, weighted by domain %</div></div>
+    <div class="kpi"><div class="lbl">Study hours</div><div class="val" id="k-hours">0 / 0 h</div><div class="bar"><i id="k-hours-bar" style="width:0"></i></div><div class="hint" id="k-hours-hint">Planned path</div></div>
+    <div class="kpi"><div class="lbl">Task statements</div><div class="val" id="k-ts">0 / 30</div><div class="bar"><i id="k-ts-bar" style="width:0"></i></div><div class="hint" id="k-ts-hint">Learned · drilled</div></div>
+    <div class="kpi"><div class="lbl">Mandatory core</div><div class="val" id="k-core">0 / 13</div><div class="bar"><i id="k-core-bar" style="width:0;background:var(--core)"></i></div><div class="hint" id="k-scen-hint">Scenarios fully ready: 0 / 6</div></div>
+    <div class="kpi"><div class="lbl">Workshop modules</div><div class="val" id="k-ws">0 / 0</div><div class="bar"><i id="k-ws-bar" style="width:0;background:var(--hands)"></i></div><div class="hint" id="k-ws-hint">Exercises built: 0 / 4</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="seg" id="filter">
+      <button data-f="all" class="on">All</button><button data-f="todo">To do</button><button data-f="done">Done</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="showOpt"> Include optional resources (R15–R17)</label>
+    <span class="spacer"></span>
+    <button class="btn" id="exportBtn" title="Download your progress as JSON">Export</button>
+    <button class="btn" id="importBtn" title="Load progress from a JSON export">Import</button>
+    <input type="file" id="importFile" accept="application/json,.json">
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+</header>
+
+<main>
+  <section id="resources"></section>
+  <aside class="side">
+    <div class="panel">
+      <h3>Workshops map</h3>
+      <p class="ph">Each workshop builds one Exam Guide exercise for one scenario, and practises three more scenarios on its tracks. Bold = primary.</p>
+      <div id="wsmap"></div>
+    </div>
+    <div class="panel">
+      <h3>Domain × Scenario coverage</h3>
+      <p class="ph">Share of each scenario's study items that cover that domain and are completed. Dashed cells mean the domain isn't primary for that scenario.</p>
+      <div id="heat"></div>
+      <div class="legend"><span><span class="sw" style="background:var(--heat0)"></span>0%</span><span><span class="sw" style="background:color-mix(in srgb,var(--heat) 50%,var(--heat0))"></span>50%</span><span><span class="sw" style="background:var(--heat)"></span>100%</span><span>— = no study items in that cell</span></div>
+    </div>
+    <div class="panel">
+      <h3>Domains</h3>
+      <p class="ph"><b>Learned</b> = all primary resources for the task statement are done. <b>Drilled</b> = learned, and its Exam Guide exercise is built or a workshop module that practises it is done.</p>
+      <div id="domains"></div>
+    </div>
+    <div class="panel">
+      <h3>Scenarios</h3>
+      <p class="ph">Must-read resources + practice sets + hands-on exercise for each scenario, and the workshop modules that build it.</p>
+      <div id="scenarios"></div>
+    </div>
+    <div class="panel">
+      <details>
+        <summary style="color:var(--ink);font-weight:600;font-size:14px">⚠️ Exam Guide vs current docs — answer per the guide</summary>
+        <ul class="gotcha">
+          <li>Subagents are spawned via the <b>Task</b> tool. Current SDK docs call it <code>Agent</code>.</li>
+          <li>Skill <code>allowed-tools</code> <b>restricts</b> tools. Current docs describe it as pre-approving tools.</li>
+          <li><code>tool_choice: "any"</code> / forced tool guarantees structured output. Some newest models reject forced tool choice.</li>
+          <li>Team slash commands live in <code>.claude/commands/</code>. Commands are now merged into skills.</li>
+          <li>Docs moved to code.claude.com/docs and platform.claude.com/docs.</li>
+        </ul>
+      </details>
+    </div>
+  </aside>
+</main>
+<div class="foot">Data: <a href="@@PREP_URL@@">Preparation Resources</a> · <a href="@@REPO@@/blob/main/w1-customer-support-agent/guide/reading-plan.yaml">W1 reading plan</a> · Exam Guide v0.2 (30 Jun 2026) · W1 reading plan and practice sets generated</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const DOMAINS = [
+  {id:"D1", name:"Agentic Architecture & Orchestration", w:27},
+  {id:"D2", name:"Tool Design & MCP Integration", w:18},
+  {id:"D3", name:"Claude Code Configuration & Workflows", w:20},
+  {id:"D4", name:"Prompt Engineering & Structured Output", w:20},
+  {id:"D5", name:"Context Management & Reliability", w:15},
+];
+const ALL_P = {D1:"P",D2:"P",D3:"P",D4:"P",D5:"P"};
+
+const GROUPS = [
+  {id:"core", title:"Tier 1 — Mandatory core", tag:"Mandatory", color:"var(--core)", note:"Do all 13"},
+  {id:"docs", title:"Tier 2 — Targeted official docs", tag:"Docs", color:"var(--docs)", note:"Read only the listed pages"},
+  {id:"workshops", title:"Developer workshops — build it", tag:"Workshop", color:"var(--hands)", note:"Do the modules in order; time = build only, the reading is counted above"},
+  {id:"practice", title:"Practice & question banks", tag:"Practice", color:"var(--prac)", note:"Free mocks and banks"},
+  {id:"handson", title:"Hands-on — Exam Guide exercises", tag:"Build", color:"var(--hands)", note:"Small versions are fine"},
+  {id:"optional", title:"Optional — only if a diagnostic shows a gap", tag:"Optional", color:"var(--opt)", note:"Not counted unless enabled"},
+];
+
+const RESOURCES = [
+  // Tier 1 core
+  {id:"R1", g:"core", title:"Official Exam Guide (12 sample Qs + 4 exercises)", type:"Official PDF", h:1.5, url:"@@EXAM_GUIDE@@", dom:ALL_P, why:"The blueprint. Read it 3×; every task statement traces here."},
+  {id:"R2", g:"core", title:"Building with the Claude API", type:"Academy course", h:9, url:"https://anthropic.skilljar.com/claude-with-the-anthropic-api", dom:{D1:"P",D2:"P",D3:"S",D4:"P",D5:"S"}, why:"9 h at the Academy's time (67 lessons); ~6 h if you skip RAG/embeddings, vision, streaming and caching. Workshop 1 points you to the lessons each module needs."},
+  {id:"R3", g:"core", title:"Claude Code in Action", type:"Academy course", h:1, url:"https://anthropic.skilljar.com/claude-code-in-action", dom:{D1:"S",D2:"S",D3:"P",D5:"S"}, why:"9 lessons: steering long sessions, a CLAUDE.md Claude follows, permission modes, hooks, verification skills, routines and headless, GitHub Actions."},
+  {id:"R4", g:"core", title:"Introduction to Model Context Protocol", type:"Academy course", h:1, url:"https://anthropic.skilljar.com/introduction-to-model-context-protocol", dom:{D2:"P",D3:"S"}, why:"Tools vs resources vs prompts."},
+  {id:"R5", g:"core", title:"Introduction to Agent Skills", type:"Academy course", h:1, url:"https://anthropic.skilljar.com/introduction-to-agent-skills", dom:{D3:"P"}, why:"SKILL.md frontmatter: context: fork, allowed-tools, argument-hint."},
+  {id:"R6", g:"core", title:"Introduction to subagents", type:"Academy course", h:0.75, url:"https://academy.claude.com/courses/introduction-to-subagents", dom:{D1:"P",D3:"S",D5:"P"}, why:"Subagent context isolation and delegation."},
+  {id:"R7", g:"core", title:"Building effective agents", type:"Engineering blog", h:0.25, url:"https://www.anthropic.com/engineering/building-effective-agents", dom:{D1:"P",D2:"S",D4:"S"}, why:"Workflows vs agents, chaining, routing, orchestrator-workers, evaluator-optimizer."},
+  {id:"R8", g:"core", title:"How we built our multi-agent research system", type:"Engineering blog", h:0.33, url:"https://www.anthropic.com/engineering/multi-agent-research-system", dom:{D1:"P",D2:"S",D5:"P"}, why:"Scenario 3 in real life: coordinator, parallel subagents, error compounding, citations."},
+  {id:"R9", g:"core", title:"Writing effective tools for agents", type:"Engineering blog", h:0.33, url:"https://www.anthropic.com/engineering/writing-tools-for-agents", dom:{D2:"P",D5:"S"}, why:"Tool descriptions, namespacing, token-efficient responses, error messages."},
+  {id:"R10", g:"core", title:"Effective context engineering for AI agents", type:"Engineering blog", h:0.25, url:"https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", dom:{D1:"S",D5:"P"}, why:"Compaction, structured note-taking, sub-agent architectures."},
+  {id:"R18", g:"core", title:"Tool use with the Messages API", type:"Academy course", h:1.5, url:"https://academy.claude.com/courses/tool-use-with-the-messages-api", dom:{D2:"P",D4:"P",D1:"S"}, why:"9 lessons: tools Claude picks correctly, strict tool use, parallel tool calls, tool errors."},
+  {id:"R19", g:"core", title:"Introduction to evals", type:"Academy course", h:1, url:"https://academy.claude.com/courses/introduction-to-evals", dom:{D4:"P",D5:"P"}, why:"4 lessons: a minimum viable eval, iterate the prompt before the model, evals in CI and production."},
+  {id:"R20", g:"core", title:"Claude Platform 101", type:"Academy course", h:1.5, url:"https://academy.claude.com/courses/claude-platform-101", dom:{D1:"P",D2:"S",D3:"S",D5:"S"}, why:"13 lessons from a first API call to production agents: the agent loop, tool use, skills, MCP, context management."},
+  // Tier 2 docs packs
+  {id:"R11", g:"docs", title:"Claude Code docs pack", type:"Official docs", dom:{D1:"S",D2:"P",D3:"P",D4:"S",D5:"P"}, url:"https://code.claude.com/docs", pages:[
+    {id:"R11.memory", t:"Memory / CLAUDE.md: hierarchy, @import, .claude/rules/ with paths:, /memory", url:"https://code.claude.com/docs/en/memory", h:0.5},
+    {id:"R11.skills", t:"Skills: SKILL.md frontmatter, commands merged into skills", url:"https://code.claude.com/docs/en/skills", h:0.5},
+    {id:"R11.subagents", t:"Subagents: built-in Explore, custom subagents", url:"https://code.claude.com/docs/en/sub-agents", h:0.35},
+    {id:"R11.mcp", t:"MCP: scopes, .mcp.json, ${VAR} expansion", url:"https://code.claude.com/docs/en/mcp", h:0.4},
+    {id:"R11.howitworks", t:"How Claude Code works: agentic loop, built-in tools", url:"https://code.claude.com/docs/en/how-claude-code-works", h:0.3},
+    {id:"R11.headless", t:"Headless / CLI: -p, --output-format json, --json-schema", url:"https://code.claude.com/docs/en/headless", h:0.35},
+    {id:"R11.bestpractices", t:"Best practices: plan mode, verification by a fresh context, /compact", url:"https://code.claude.com/docs/en/best-practices", h:0.35},
+    {id:"R11.workflows", t:"Common workflows: --resume, plan mode", url:"https://code.claude.com/docs/en/common-workflows", h:0.25},
+    {id:"R11.permissions", t:"Permission modes: plan mode", url:"https://code.claude.com/docs/en/permission-modes", h:0.3},
+    {id:"R11.githubactions", t:"GitHub Actions: @claude, claude-code-action", url:"https://code.claude.com/docs/en/github-actions", h:0.35},
+  ]},
+  {id:"R12", g:"docs", title:"Claude Agent SDK docs pack", type:"Official docs", dom:{D1:"P",D2:"S",D5:"S"}, url:"https://code.claude.com/docs/en/agent-sdk/overview", pages:[
+    {id:"R12.overview", t:"Overview: agent loop, built-in tools", url:"https://code.claude.com/docs/en/agent-sdk/overview", h:0.4},
+    {id:"R12.customtools", t:"Custom tools: in-process MCP server, allowed_tools, tools", url:"https://code.claude.com/docs/en/agent-sdk/custom-tools", h:0.5},
+    {id:"R12.subagents", t:"Subagents: AgentDefinition, tool restriction, parallel spawns", url:"https://code.claude.com/docs/en/agent-sdk/subagents", h:0.6},
+    {id:"R12.hooks", t:"Hooks: PreToolUse / PostToolUse", url:"https://code.claude.com/docs/en/agent-sdk/hooks", h:0.6},
+    {id:"R12.sessions", t:"Sessions: resume, fork_session", url:"https://code.claude.com/docs/en/agent-sdk/sessions", h:0.4},
+  ]},
+  {id:"R13", g:"docs", title:"Claude API docs pack", type:"Official docs", dom:{D1:"P",D2:"P",D4:"P",D5:"S"}, url:"https://platform.claude.com/docs", pages:[
+    {id:"R13.tooluse", t:"Implement tool use: agentic loop, tool_choice auto/any/tool/none", url:"https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use", h:0.75},
+    {id:"R13.handletoolcalls", t:"Handle tool calls: tool_result, is_error", url:"https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls", h:0.5},
+    {id:"R13.structured", t:"Structured outputs and strict tool use", url:"https://platform.claude.com/docs/en/build-with-claude/structured-outputs", h:0.5},
+    {id:"R13.batch", t:"Batch processing: 50% cost, 24 h window, custom_id", url:"https://platform.claude.com/docs/en/build-with-claude/batch-processing", h:0.5},
+    {id:"R13.prompting", t:"Prompting best practices: clarity, examples, XML, chaining, long-context ordering", url:"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", h:0.75},
+  ]},
+  {id:"R14", g:"docs", title:"MCP specification (tools + resources)", type:"Spec", dom:{D2:"P",D5:"S"}, url:"https://modelcontextprotocol.io/specification/2025-11-25", pages:[
+    {id:"R14.tools", t:"Tools: isError, tool result errors vs protocol errors", url:"https://modelcontextprotocol.io/specification/2025-11-25/server/tools", h:0.3},
+    {id:"R14.resources", t:"Resources", url:"https://modelcontextprotocol.io/specification/2025-11-25/server/resources", h:0.2},
+  ]},
+  // Optional
+  {id:"R15", g:"optional", title:"anthropics/courses — prompt engineering tutorial, real world prompting, tool use", type:"GitHub notebooks", h:4, url:"https://github.com/anthropics/courses", dom:{D2:"S",D4:"P"}, why:"Use if you score below 70% on D4."},
+  {id:"R16", g:"optional", title:"Claude Code 101", type:"Academy course", h:1.5, url:"https://academy.claude.com/courses/claude-code-101", dom:{D3:"P"}, why:"Use if you've never used Claude Code day to day."},
+  {id:"R17", g:"optional", title:"Claude cookbooks (agent patterns, context engineering)", type:"GitHub notebooks", h:2, url:"https://github.com/anthropics/claude-cookbooks", dom:{D1:"S",D2:"S",D4:"S",D5:"S"}, why:"Runnable code for the 4 exercises."},
+  // Practice
+  {id:"P1", g:"practice", title:"Exam Guide sample questions (12)", type:"Official", h:1, url:"@@EXAM_GUIDE@@", dom:ALL_P, why:"Do these cold, then study the explanations."},
+  {id:"P2", g:"practice", title:"Official practice exam (Skilljar access request)", type:"Official", h:2, url:"https://anthropic.skilljar.com/claude-certified-architect-foundations-access-request", @@P2_URL2@@dom:ALL_P, why:"Explanations after each answer."},
+  {id:"P3", g:"practice", title:"paullarionov/claude-certified-architect (5.1k ★)", type:"Community repo", h:3, url:"https://github.com/paullarionov/claude-certified-architect", dom:ALL_P, why:"Study guide (EN/AR and 13 more languages), practical test HTML, Anki decks."},
+  {id:"P4", g:"practice", title:"ahmdhsn-dev/ccaf-study-guide — trap guide & anti-patterns", type:"Community repo", h:1.5, url:"https://github.com/ahmdhsn-dev/ccaf-study-guide", dom:ALL_P, why:"Author scored 910/1000. Read the trap guide before every mock."},
+  {id:"P5", g:"practice", title:"CyberSkill CCAF practice", type:"Independent mock", h:2, url:"https://practice.cyberskill.world/practice/ccaf", dom:ALL_P, why:"Free weekly timed mock. Rated \"closest to the real exam\" by the 910 scorer."},
+  {id:"P6", g:"practice", title:"sarveshtalele/claude-architect-exam-guide", type:"Community repo", h:1, url:"https://github.com/sarveshtalele/claude-architect-exam-guide", dom:ALL_P, why:"Practice-question coach prompts and a 10-Q domain diagnostic."},
+  {id:"P7", g:"practice", title:"Your own bank: CCAR-F Exam Simulator (incl. workshop sets)", type:"Local", h:2, url:"./CCAR-F_Exam_Simulator.html", dom:ALL_P, why:"Map every miss to a task statement, then reread its primary resource."},
+  // Hands-on
+  {id:"Ex1", g:"handson", title:"Exercise 1 — Build a multi-tool agent with escalation logic", type:"Exam Guide exercise", h:0, url:"@@EXAM_GUIDE@@", dom:{D1:"P",D2:"P",D5:"P"}, via:["W1.M2","W1.M3","W1.M4","W1.M5"], why:"Agentic loop, tool descriptions, structured errors, hooks, escalation. Built in Workshop 1 (M2–M5): ticks itself when those modules are done; the time is counted there."},
+  {id:"Ex2", g:"handson", title:"Exercise 2 — Configure Claude Code for a team development workflow", type:"Exam Guide exercise", h:1.5, url:"@@EXAM_GUIDE@@", dom:{D3:"P",D2:"P"}, why:"CLAUDE.md hierarchy, rules, skills, MCP scopes, plan mode, CI. Workshop 1 builds part of it (M1 CLAUDE.md, rules, plan mode; M6 a skill; M7 CI): still do the MCP scopes (.mcp.json, ${VAR}) and sessions yourself."},
+  {id:"Ex3", g:"handson", title:"Exercise 3 — Build a structured data extraction pipeline", type:"Exam Guide exercise", h:2.5, url:"@@EXAM_GUIDE@@", dom:{D4:"P",D5:"P"}, why:"tool_use JSON schema, few-shot, validation/retry, batches, confidence review. Workshop 3 (planned) will build it."},
+  {id:"Ex4", g:"handson", title:"Exercise 4 — Design and debug a multi-agent research pipeline", type:"Exam Guide exercise", h:2.5, url:"@@EXAM_GUIDE@@", dom:{D1:"P",D2:"P",D5:"P"}, why:"Coordinator/subagents, context passing, error propagation, provenance. Workshop 2 (planned) will build it."},
+];
+
+// Task statements: p = primary deps (resource or page ids), x = drill exercises, w = thin official coverage
+const TS = [
+  {n:"1.1",d:"D1",t:"Agentic loop: stop_reason tool_use vs end_turn",p:["R13.tooluse","R2"],x:["Ex1"]},
+  {n:"1.2",d:"D1",t:"Coordinator–subagent (hub-and-spoke)",p:["R8","R6"],x:["Ex4"]},
+  {n:"1.3",d:"D1",t:"Subagent invocation, context passing, parallel spawns",p:["R12.subagents","R6"],x:["Ex4"]},
+  {n:"1.4",d:"D1",t:"Programmatic enforcement & structured handoff",p:["R1","R12.hooks"],x:["Ex1"],w:1},
+  {n:"1.5",d:"D1",t:"Hooks: PostToolUse normalization, PreToolUse blocking",p:["R12.hooks"],x:["Ex1"]},
+  {n:"1.6",d:"D1",t:"Task decomposition: chaining vs dynamic",p:["R7","R13.prompting"],x:["Ex4"]},
+  {n:"1.7",d:"D1",t:"Sessions: --resume, fork_session",p:["R12.sessions","R11.workflows"],x:["Ex2"]},
+  {n:"2.1",d:"D2",t:"Tool descriptions & boundaries",p:["R9"],x:["Ex1"]},
+  {n:"2.2",d:"D2",t:"Structured MCP errors (isError, retryable)",p:["R14.tools","R9"],x:["Ex1"]},
+  {n:"2.3",d:"D2",t:"Tool distribution & tool_choice",p:["R13.tooluse","R9"],x:["Ex1","Ex3"]},
+  {n:"2.4",d:"D2",t:"MCP in Claude Code: scopes, .mcp.json, ${VAR}",p:["R11.mcp","R4"],x:["Ex2"]},
+  {n:"2.5",d:"D2",t:"Built-in tools: Grep vs Glob, Edit fallback",p:["R11.howitworks","R3"],x:["Ex2"]},
+  {n:"3.1",d:"D3",t:"CLAUDE.md hierarchy, @import, /memory",p:["R11.memory"],x:["Ex2"]},
+  {n:"3.2",d:"D3",t:"Slash commands & skills frontmatter",p:["R11.skills","R5"],x:["Ex2"]},
+  {n:"3.3",d:"D3",t:"Path-specific rules (paths: globs)",p:["R11.memory"],x:["Ex2"]},
+  {n:"3.4",d:"D3",t:"Plan mode vs direct; Explore subagent",p:["R11.bestpractices","R11.workflows","R11.subagents"],x:["Ex2"]},
+  {n:"3.5",d:"D3",t:"Iterative refinement (examples, TDD, interview)",p:["R11.bestpractices"],x:["Ex2"],w:1},
+  {n:"3.6",d:"D3",t:"CI/CD: -p, --output-format json, --json-schema",p:["R11.headless"],x:["Ex2"]},
+  {n:"4.1",d:"D4",t:"Explicit criteria to cut false positives",p:["R13.prompting","R1"],x:["Ex3"],w:1},
+  {n:"4.2",d:"D4",t:"Few-shot prompting",p:["R13.prompting","R2"],x:["Ex3"]},
+  {n:"4.3",d:"D4",t:"Structured output via tool_use + JSON schema",p:["R13.tooluse","R13.structured","R2"],x:["Ex3"]},
+  {n:"4.4",d:"D4",t:"Validation / retry loops",p:["R1","R2"],x:["Ex3"],w:1},
+  {n:"4.5",d:"D4",t:"Batch processing (50%, 24 h, custom_id)",p:["R13.batch"],x:["Ex3"]},
+  {n:"4.6",d:"D4",t:"Multi-instance / multi-pass review",p:["R11.bestpractices","R7"],x:["Ex3"]},
+  {n:"5.1",d:"D5",t:"Preserve critical info; lost-in-the-middle",p:["R10","R13.prompting"],x:["Ex1"]},
+  {n:"5.2",d:"D5",t:"Escalation & ambiguity handling",p:["R1"],x:["Ex1"],w:1},
+  {n:"5.3",d:"D5",t:"Error propagation across agents",p:["R8","R9"],x:["Ex4"]},
+  {n:"5.4",d:"D5",t:"Large-codebase context: scratchpads, delegation",p:["R10","R11.bestpractices","R11.subagents"],x:["Ex2","Ex4"]},
+  {n:"5.5",d:"D5",t:"Human review & confidence calibration",p:["R1"],x:["Ex3"],w:1},
+  {n:"5.6",d:"D5",t:"Provenance & uncertainty",p:["R8","R1"],x:["Ex4"]},
+];
+
+const SCENARIOS = [
+  {id:"S1", name:"Customer Support Resolution Agent", dom:["D1","D2","D5"], items:["R1","R12.hooks","R9","R14","R10","R18","P2","P5","Ex1"]},
+  {id:"S2", name:"Code Generation with Claude Code", dom:["D3","D5"], items:["R11.memory","R11.skills","R11.bestpractices","R3","R5","P2","P3","Ex2"]},
+  {id:"S3", name:"Multi-Agent Research System", dom:["D1","D2","D5"], items:["R8","R6","R12.subagents","R7","P2","P5","Ex4"]},
+  {id:"S4", name:"Developer Productivity with Claude", dom:["D2","D3","D1"], items:["R11.howitworks","R11.subagents","R11.mcp","R12","R4","P3","P5","Ex2"]},
+  {id:"S5", name:"Claude Code for CI/CD", dom:["D3","D4"], items:["R11.headless","R13.batch","R1","R19","P2","P4","Ex2","Ex3"]},
+  {id:"S6", name:"Structured Data Extraction", dom:["D4","D5"], items:["R13.tooluse","R13.structured","R13.batch","R2","P2","P3","Ex3"]},
+];
+
+/*@WORKSHOPS@*/
+
+/* ---------------- STATE ---------------- */
+const KEY = "ccarf-tracker-v1";
+let state = {checked:{}, showOpt:false, filter:"all"};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.checked) state = Object.assign(state, s); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+/* Workshops become resource cards: one card per workshop, one checkable page per module. */
+const WS_MODS = [];
+WORKSHOPS.forEach(w => {
+  const mods = w.modules || [];
+  mods.forEach(m => WS_MODS.push(Object.assign({ws:w.id}, m)));
+  const dom = Object.assign({}, w.dom || {});
+  mods.forEach(m => {
+    m.P.forEach(n => { const t = TS.find(x => x.n === n); if (t) dom[t.d] = "P"; });
+    m.R.forEach(n => { const t = TS.find(x => x.n === n); if (t && !dom[t.d]) dom[t.d] = "S"; });
+  });
+  RESOURCES.push({id:w.id, g:"workshops", title:w.title, type: w.planned ? "Developer workshop · planned" : "Developer workshop",
+    planned: !!w.planned, h:0, url:w.url, dom, why:w.why,
+    pages: w.planned ? undefined : mods.map(m => ({id:m.id, t:(m.n ? m.n + " " : "") + m.t, url:m.url, h:m.h, opt:!!m.opt, sub:modSub(m)}))});
+});
+function modSub(m){
+  const ts = m.P.map(n => "<b>" + n + "</b>").concat(m.R).join(", ");
+  const bits = [];
+  if (m.s) bits.push(m.s);
+  if (m.ex) bits.push(esc(m.ex));
+  if (ts) bits.push("TS " + ts);
+  if (m.read) bits.push("📚 " + m.read + " min reading");
+  if (m.set) bits.push(`<a href="./CCAR-F_Exam_Simulator.html#set=${m.set}" target="_blank" rel="noopener">practice set${m.q ? " (" + m.q + " Q)" : ""}</a>`);
+  return bits.join(" · ");
+}
+
+const RES = Object.fromEntries(RESOURCES.map(r => [r.id, r]));
+const PAGE = {};
+RESOURCES.forEach(r => (r.pages||[]).forEach(p => PAGE[p.id] = Object.assign({parent:r.id}, p)));
+
+const req = r => r.pages.filter(p => !p.opt);
+function isDone(ref){
+  if (PAGE[ref]) return !!state.checked[ref];
+  const r = RES[ref]; if (!r || r.planned) return false;
+  if (r.pages) return req(r).every(p => state.checked[p.id]);
+  if (r.via && r.via.every(id => state.checked[id])) return true;
+  return !!state.checked[ref];
+}
+function resHours(r){ return r.pages ? req(r).reduce((a,p)=>a+p.h,0) : r.h; }
+function resDoneHours(r){ return r.pages ? req(r).filter(p=>state.checked[p.id]).reduce((a,p)=>a+p.h,0) : (isDone(r.id)?r.h:0); }
+function refDomains(ref){ const r = PAGE[ref] ? RES[PAGE[ref].parent] : RES[ref]; return r ? r.dom : {}; }
+function refLabel(ref){
+  if (PAGE[ref]) { const p = PAGE[ref]; return p.parent + " · " + p.t.split(":")[0]; }
+  return ref + " · " + (RES[ref] ? RES[ref].title : "");
+}
+function refAnchor(ref){ return PAGE[ref] ? PAGE[ref].parent : ref; }
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const fmtH = h => (Math.round(h*10)/10).toString().replace(/\.0$/,"");
+function inScope(r){ return r.g !== "optional" || state.showOpt; }
+
+/* ---------------- RENDER: resources ---------------- */
+function renderResources(){
+  const host = document.getElementById("resources");
+  host.innerHTML = "";
+  GROUPS.forEach(g => {
+    if (g.id === "optional" && !state.showOpt) return;
+    const items = RESOURCES.filter(r => r.g === g.id);
+    const tot = items.reduce((a,r)=>a+resHours(r),0), dn = items.reduce((a,r)=>a+resDoneHours(r),0);
+    const live = items.filter(r => !r.planned), doneCount = live.filter(r => isDone(r.id)).length;
+    const sec = document.createElement("div"); sec.className = "group";
+    sec.innerHTML = `<div class="ghead"><span class="gtag" style="background:${g.color}">${g.tag}</span><h2>${g.title}</h2>
+      <span class="gmeta">${doneCount}/${live.length} done · ${fmtH(dn)} / ${fmtH(tot)} h · ${g.note}</span></div>`;
+    items.forEach(r => {
+      const done = isDone(r.id);
+      if (state.filter === "done" && !done) return;
+      if (state.filter === "todo" && done) return;
+      if (r.planned){
+        const pc = document.createElement("div");
+        pc.className = "card planned-card"; pc.id = "card-" + r.id; pc.style.setProperty("--c", g.color);
+        pc.innerHTML = `<div class="row"><span class="chk" style="visibility:hidden"></span><span class="rid">${r.id}</span><div class="rbody">
+          <div class="rtitle">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title)}</div>
+          <div class="meta"><span>${r.type}</span>·${DOMAINS.filter(d => r.dom[d.id]).map(d => `<span class="chip ${r.dom[d.id]}">${d.id}</span>`).join("")}</div>
+          ${r.why ? `<div class="why">${esc(r.why)}</div>` : ""}</div></div>`;
+        sec.appendChild(pc); return;
+      }
+      const c = document.createElement("div");
+      c.className = "card" + (done ? " done" : ""); c.id = "card-" + r.id; c.style.setProperty("--c", g.color);
+      const chips = DOMAINS.filter(d => r.dom[d.id]).map(d => `<span class="chip ${r.dom[d.id]}" title="${d.name} — ${r.dom[d.id]==="P"?"primary":"reinforcing"}">${d.id}</span>`).join("");
+      const auto = !r.pages && !state.checked[r.id] && done ? `<span class="when">✓ via workshop</span>` : "";
+      const when = (!r.pages && state.checked[r.id]) ? `<span class="when">✓ ${new Date(state.checked[r.id]).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span>` : "";
+      let pagesHtml = "", progress = "";
+      if (r.pages){
+        const rq = req(r), pd = rq.filter(p=>state.checked[p.id]).length, unit = r.g === "workshops" ? "modules" : "pages";
+        progress = `<span class="mini"><i style="width:${pct(pd,rq.length)}%"></i></span> ${pd}/${rq.length} ${unit}`;
+        pagesHtml = `<ul class="pages">` + r.pages.map(p => `<li class="${state.checked[p.id]?"done":""}"><input type="checkbox" data-id="${p.id}" ${state.checked[p.id]?"checked":""} aria-label="Mark ${unit === "modules" ? "module done" : "page read"}"><span style="flex:1"><a href="${p.url}" target="_blank" rel="noopener">${esc(p.t)}</a>${p.sub ? `<div class="mod">${p.sub}</div>` : ""}</span><span class="time">${p.opt ? "+" : ""}${fmtH(p.h*60)} min</span></li>`).join("") + `</ul>`;
+      }
+      const extra = r.url2 ? ` · <a href="${r.url2.url}" target="_blank" rel="noopener">${r.url2.label}</a>` : "";
+      c.innerHTML = `<div class="row">
+          ${r.pages ? `<input type="checkbox" class="chk" data-parent="${r.id}" ${done?"checked":""} aria-label="Mark all pages">` : `<input type="checkbox" class="chk" data-id="${r.id}" ${done?"checked":""} aria-label="Mark done">`}
+          <span class="rid">${r.id}</span>
+          <div class="rbody">
+            <div class="rtitle"><a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)}</a>${extra}</div>
+            <div class="meta"><span>${r.type}</span>·<span class="time">${hoursLabel(resHours(r))}</span>·${chips} ${progress} ${when}${auto}</div>
+            ${r.why ? `<div class="why">${esc(r.why)}</div>` : ""}
+            ${pagesHtml}
+          </div></div>`;
+      sec.appendChild(c);
+    });
+    host.appendChild(sec);
+  });
+}
+function hoursLabel(h){ return h === 0 ? "time counted in the workshop" : h < 1 ? Math.round(h*60) + " min" : fmtH(h) + " h"; }
+function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+/* ---------------- RENDER: dashboard ---------------- */
+function tsLearned(t){ return t.p.every(isDone); }
+function tsModules(t, kind){ return WS_MODS.filter(m => m[kind || "P"].includes(t.n)); }
+function tsPractised(t){ return tsModules(t).some(m => state.checked[m.id]); }
+function tsDrilled(t){ return tsLearned(t) && (t.x.every(isDone) || tsPractised(t)); }
+
+function renderDashboard(){
+  // KPIs
+  const scope = RESOURCES.filter(inScope);
+  const totH = scope.reduce((a,r)=>a+resHours(r),0), dnH = scope.reduce((a,r)=>a+resDoneHours(r),0);
+  set("k-hours", `${fmtH(dnH)} / ${fmtH(totH)} h`); bar("k-hours-bar", pct(dnH,totH));
+  set("k-hours-hint", `${fmtH(Math.max(totH-dnH,0))} h remaining · ${state.showOpt?"incl.":"excl."} optional`);
+  const learned = TS.filter(tsLearned).length, drilled = TS.filter(tsDrilled).length;
+  set("k-ts", `${learned} / ${TS.length}`); bar("k-ts-bar", pct(learned,TS.length));
+  set("k-ts-hint", `Learned ${learned} · drilled ${drilled}`);
+  let ready = 0;
+  DOMAINS.forEach(d => { const ts = TS.filter(t=>t.d===d.id); ready += d.w * ts.filter(tsLearned).length / ts.length; });
+  set("k-ready", Math.round(ready) + "%"); bar("k-ready-bar", Math.round(ready));
+  const core = RESOURCES.filter(r=>r.g==="core"), coreDone = core.filter(r=>isDone(r.id)).length;
+  set("k-core", `${coreDone} / ${core.length}`); bar("k-core-bar", pct(coreDone,core.length));
+  const scenReady = SCENARIOS.filter(s => s.items.every(isDone)).length;
+  set("k-scen-hint", `Scenarios fully ready: ${scenReady} / ${SCENARIOS.length}`);
+  const liveMods = WS_MODS.filter(m => !m.opt), modsDone = liveMods.filter(m => state.checked[m.id]).length;
+  set("k-ws", `${modsDone} / ${liveMods.length}`); bar("k-ws-bar", pct(modsDone, liveMods.length));
+  const exs = RESOURCES.filter(r => r.g === "handson");
+  set("k-ws-hint", `Exercises built: ${exs.filter(r => isDone(r.id)).length} / ${exs.length} · ${WORKSHOPS.filter(w => w.planned).map(w => w.id).join(", ")} planned`);
+  renderWsMap();
+
+  // Heatmap
+  let h = `<table class="heat"><thead><tr><th></th>${SCENARIOS.map(s=>`<th title="${s.name}">${s.id}</th>`).join("")}<th title="Task statements learned">Domain</th></tr></thead><tbody>`;
+  DOMAINS.forEach(d => {
+    const ts = TS.filter(t=>t.d===d.id), dl = pct(ts.filter(tsLearned).length, ts.length);
+    h += `<tr><th class="rh" title="${d.name}">${d.id} <span style="font-weight:400">${d.w}%</span></th>`;
+    SCENARIOS.forEach(s => {
+      const its = s.items.filter(ref => refDomains(ref)[d.id]);
+      if (!its.length){ h += `<td class="na" title="${d.id} × ${s.id}: no study items">—</td>`; return; }
+      const v = pct(its.filter(isDone).length, its.length);
+      const primary = s.dom.includes(d.id);
+      const missing = its.filter(r=>!isDone(r)).map(refLabel);
+      h += `<td class="${primary?"":"muted"}" style="${heatStyle(v)}" title="${d.id} × ${s.id} (${s.name})\n${v}% — ${its.length-missing.length}/${its.length} items${missing.length?"\nTo do: "+missing.join("; "):""}">${v}%</td>`;
+    });
+    h += `<td class="tot" title="${d.name}: task statements learned">${dl}%</td></tr>`;
+  });
+  h += `<tr><th class="rh">Scenario</th>${SCENARIOS.map(s=>{const v=pct(s.items.filter(isDone).length,s.items.length);return `<td class="tot" title="${s.name}: ${v}% of items done">${v}%</td>`}).join("")}<td class="tot" title="Weighted readiness">${Math.round(ready)}%</td></tr>`;
+  h += `</tbody></table>`;
+  document.getElementById("heat").innerHTML = h;
+
+  // Domains
+  document.getElementById("domains").innerHTML = DOMAINS.map(d => {
+    const ts = TS.filter(t=>t.d===d.id), l = ts.filter(tsLearned).length, x = ts.filter(tsDrilled).length;
+    const list = ts.map(t => {
+      const st = tsDrilled(t) ? "🟢" : tsLearned(t) ? "🟡" : "⚪";
+      const need = t.p.filter(r=>!isDone(r)), drilled = tsDrilled(t);
+      const needX = tsLearned(t) && !drilled ? t.x.filter(r=>!isDone(r)).concat(tsModules(t).map(m => m.id)) : [];
+      const mods = tsModules(t).map(m => m.ws + " " + m.n).join(", ");
+      const needHtml = (need.length ? "Needs: " + need.map(refBtn).join(", ") : needX.length ? "Drill: " + needX.map(refBtn).join(" or ") : "Done")
+        + (mods ? ` · <span title="Workshop modules that practise this task statement">🛠 ${mods}</span>` : "");
+      return `<div class="ts"><span class="st" title="${tsDrilled(t)?"Drilled":tsLearned(t)?"Learned":"Not yet"}">${st}</span><span class="num">${t.n}</span><span>${esc(t.t)}${t.w?' <span class="warnflag" title="Thin official coverage — rely on the Exam Guide and practice">⚠️</span>':""}<br><span class="need">${needHtml}</span></span></div>`;
+    }).join("");
+    return `<div class="drow"><div class="dtop"><span class="dname">${d.id} ${d.name} <span class="dw">${d.w}%</span></span><span class="dnum">${pct(l,ts.length)}%</span></div>
+      <div class="bars2"><span>Learned</span><div class="bar"><i style="width:${pct(l,ts.length)}%"></i></div><span>${l}/${ts.length}</span>
+      <span>Drilled</span><div class="bar drill"><i style="width:${pct(x,ts.length)}%"></i></div><span>${x}/${ts.length}</span></div>
+      <details><summary>Task statements</summary>${list}</details></div>`;
+  }).join("");
+
+  // Scenarios
+  document.getElementById("scenarios").innerHTML = SCENARIOS.map(s => {
+    const dn = s.items.filter(isDone).length, v = pct(dn, s.items.length);
+    const miss = s.items.filter(r=>!isDone(r));
+    return `<div class="drow"><div class="dtop"><span class="dname">${s.id} ${s.name} <span class="dw">${s.dom.join(" · ")}</span></span><span class="dnum">${v}%</span></div>
+      <div class="bar"><i style="width:${v}%;${v===100?"":"background:var(--docs)"}"></i></div>
+      <details><summary>${miss.length ? miss.length + " item(s) left" : "All done ✓"}</summary><div class="need" style="font-size:12px;margin-top:4px">${s.items.map(r=>`${isDone(r)?"✅":"⬜"} ${refBtn(r)}`).join("<br>")}${scenarioWs(s)}</div></details></div>`;
+  }).join("");
+}
+function scenarioWs(s){
+  const mods = WS_MODS.filter(m => m.s === s.id);
+  const ws = WORKSHOPS.filter(w => w.scenario === s.id || (w.tracks || []).includes(s.id));
+  if (!mods.length && !ws.length) return "";
+  return `<div style="margin-top:6px"><b>Workshops:</b> ` + ws.map(w => `${w.id}${w.scenario === s.id ? " (main)" : " (track)"}${w.planned ? " · planned" : ""}`).join(", ")
+    + (mods.length ? "<br>" + mods.map(m => `${state.checked[m.id] ? "✅" : "⬜"} ${refBtn(m.id)}`).join("<br>") : "") + `</div>`;
+}
+function pill(txt, cls, title){ return `<span class="pill ${cls||""}"${title ? ` title="${esc(title)}"` : ""}>${txt}</span>`; }
+function scenName(id){ const s = SCENARIOS.find(x => x.id === id); return s ? s.name : id; }
+function renderWsMap(){
+  const domPills = dom => DOMAINS.filter(d => dom[d.id]).map(d => pill(d.id, dom[d.id] === "P" ? "P" : "", d.name)).join(" ");
+  let h = `<table class="mtab"><thead><tr><th class="l">Workshop</th><th>Scenario</th><th>Tracks</th><th>Exercises</th><th>Domains</th><th>Done</th></tr></thead><tbody>`;
+  WORKSHOPS.forEach(w => {
+    const r = RES[w.id], rq = r.pages ? req(r) : [], d = rq.filter(p => state.checked[p.id]).length;
+    h += `<tr class="${w.planned ? "planned-card" : ""}"><td class="l">${refBtn(w.id)}</td>
+      <td>${pill(w.scenario, "P", scenName(w.scenario))}</td>
+      <td>${(w.tracks||[]).map(s => pill(s, "", scenName(s))).join(" ")}</td>
+      <td><span class="main">${w.main}</span>${(w.track||[]).map(x => ` · <span class="track">${x}</span>`).join("")}</td>
+      <td>${domPills(r.dom)}</td>
+      <td>${w.planned ? pill("planned", "planned") : pct(d, rq.length) + "%"}</td></tr>`;
+  });
+  h += `</tbody></table>`;
+  h += `<details><summary>Exercise → scenarios → domains</summary><table class="mtab"><thead><tr><th></th><th class="l">Exercise</th><th>Scenarios</th><th>Domains</th><th class="l">Built in</th></tr></thead><tbody>`;
+  EXERCISES.forEach(x => {
+    const r = RES[x.id];
+    h += `<tr><td>${isDone(x.id) ? "✅" : "⬜"}</td><td class="l">${refBtn(x.id)}</td><td>${x.scenarios.map(s => pill(s, s === x.scenarios[0] ? "P" : "", scenName(s))).join(" ")}</td><td>${domPills(r.dom)}</td><td class="l">${esc(x.built)}</td></tr>`;
+  });
+  h += `</tbody></table></details>`;
+  WORKSHOPS.filter(w => !w.planned).forEach(w => {
+    h += `<details><summary>${w.id} modules → scenario, exercise, task statements, domains</summary><table class="mtab"><thead><tr><th></th><th class="l">Module</th><th>Scen.</th><th class="l">Exercise</th><th class="l">Task statements</th><th>Domains</th></tr></thead><tbody>`;
+    w.modules.forEach(m => {
+      const dom = {};
+      m.P.forEach(n => { const t = TS.find(x => x.n === n); if (t) dom[t.d] = "P"; });
+      m.R.forEach(n => { const t = TS.find(x => x.n === n); if (t && !dom[t.d]) dom[t.d] = "S"; });
+      h += `<tr><td>${state.checked[m.id] ? "✅" : "⬜"}</td><td class="l">${refBtn(m.id)}</td><td>${m.s ? pill(m.s, "", scenName(m.s)) : "—"}</td><td class="l">${esc(m.ex || "—")}</td>
+        <td class="l">${m.P.map(n => `<b>${n}</b>`).concat(m.R).join(", ") || "—"}</td><td>${domPills(dom) || "—"}</td></tr>`;
+    });
+    h += `</tbody></table></details>`;
+  });
+  document.getElementById("wsmap").innerHTML = h;
+}
+function refBtn(ref){ return `<button class="ref" data-goto="${refAnchor(ref)}" title="Go to ${refAnchor(ref)}">${esc(refLabel(ref))}</button>`; }
+function heatStyle(v){ return `background:color-mix(in srgb,var(--heat) ${v}%,var(--heat0));color:${v>55?"#fff":"var(--ink)"}`; }
+function set(id, t){ document.getElementById(id).textContent = t; }
+function bar(id, v){ document.getElementById(id).style.width = v + "%"; }
+
+function renderAll(){ renderResources(); renderDashboard(); }
+
+/* ---------------- EVENTS ---------------- */
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.id){
+    if (el.checked) state.checked[el.dataset.id] = new Date().toISOString(); else delete state.checked[el.dataset.id];
+    save(); renderAll();
+  } else if (el.dataset.parent){
+    const r = RES[el.dataset.parent];
+    req(r).forEach(p => { if (el.checked){ if(!state.checked[p.id]) state.checked[p.id] = new Date().toISOString(); } else delete state.checked[p.id]; });
+    save(); renderAll();
+  } else if (el.id === "showOpt"){
+    state.showOpt = el.checked; save(); renderAll();
+  } else if (el.id === "importFile" && el.files[0]){
+    const fr = new FileReader();
+    fr.onload = () => { try { const s = JSON.parse(fr.result); if (!s.checked) throw 0; state = Object.assign({checked:{},showOpt:false,filter:"all"}, s); save(); syncControls(); renderAll(); toast("Progress imported"); } catch(err){ toast("That file isn't a tracker export"); } el.value = ""; };
+    fr.readAsText(el.files[0]);
+  }
+});
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-goto]");
+  if (go){
+    const id = go.dataset.goto, r = RES[id];
+    if (r && r.g === "optional" && !state.showOpt){ state.showOpt = true; save(); syncControls(); }
+    if (state.filter !== "all"){ state.filter = "all"; save(); syncControls(); }
+    renderAll();
+    const card = document.getElementById("card-" + id);
+    if (card){ card.scrollIntoView({behavior:"smooth", block:"center"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"), 1400); }
+    return;
+  }
+  const fb = e.target.closest("#filter button");
+  if (fb){ state.filter = fb.dataset.f; save(); syncControls(); renderResources(); return; }
+  if (e.target.id === "exportBtn"){
+    const blob = new Blob([JSON.stringify(Object.assign({exported:new Date().toISOString()}, state), null, 2)], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ccarf-progress-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    toast("Progress exported");
+  }
+  if (e.target.id === "importBtn") document.getElementById("importFile").click();
+  if (e.target.id === "resetBtn"){
+    if (confirm("Clear all progress in this browser? Export first if you want a backup.")){ state.checked = {}; save(); renderAll(); toast("Progress cleared"); }
+  }
+});
+function syncControls(){
+  document.getElementById("showOpt").checked = !!state.showOpt;
+  document.querySelectorAll("#filter button").forEach(b => b.classList.toggle("on", b.dataset.f === state.filter));
+}
+let tt; function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove("show"), 1800); }
+
+syncControls(); renderAll();
+</script>
+</body>
+</html>

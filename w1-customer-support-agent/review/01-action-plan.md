@@ -344,6 +344,8 @@ command). Use three folds: **Nudge** (what to look up, which test to read) → *
 ### P2-2 Recalibrate the time boxes after a pilot
 
 > **Status: ✅ Done (2026-12-05), owner's decision D3: core + extended paths.** Every module header shows a core and a full time; optional steps are marked **⏩ Extended**. Totals: core ≈ 3 h, full ≈ 5–6 h, in the README's module table. Recalibrate after a pilot of 2–3 people.
+>
+> **Update (2026-12-06), change request CR-1:** the reading moved into the modules (no pre-read), so each module's time is now reading + build: **≈ 4 h 50 core, ≈ 8 h full**, plus the Academy courses not done yet, shown apart. The times are generated from `guide/reading-plan.yaml` by `tools/check_reading.py` (see [07](07-just-in-time-reading.md)). Still recalibrate after a pilot.
 My estimate for an experienced developer doing it for the first time is **4.5–6 h** hands-on, not 3 h
 (details in [02](02-learner-walkthrough.md#realistic-time)). Most of the gap is M2 (four handlers and two
 hand-written descriptions), M5 (eval iterations) and M7 (GitHub setup). Either publish realistic times or mark a
@@ -378,6 +380,8 @@ mirrors the exam's question style and reuses the existing harness.
 ### P2-6 Use the full resource set from `docs/` in the guides
 
 > **Status: ✅ Done (2026-12-05).** R2 in M3 (tool use) and M5 (examples); R3 in M1, M4, M6 and M7; R4 in M3b; all named by lesson and marked *if you haven't done this course*. R8 in M2's exam lens (5.3). R14 and R10 added to the README pre-read (now the §7 S1 must-reads). Sample Q3 in M5, Q10–Q12 in M7. R13 uses one URL (`claude-prompting-best-practices`) everywhere. The README says how the reading fits the ~40 h plan. `preparation-resources.md` has an "If you came through the partner learning path" section, and P7 now describes the sets with the Pages link. `check_traceability.py --resources`: **0 gaps**.
+>
+> **Update (2026-12-06), change request CR-1:** a third validation found 12 more gaps (G1–G12: R7, Exam Guide task statements and sample questions per module, R13 pages, R3 lesson names, R5 in M6). The README pre-read is gone; each module's "Learn first" is now generated from `guide/reading-plan.yaml`, and `tools/check_reading.py` checks every practised task statement's primary **and** secondary resources against §6 (0 gaps). R18–R20 were added to the core. Details in [07](07-just-in-time-reading.md).
 
 **Problem.** `preparation-resources.md` §6 assigns resources to every task statement. W1 links most of them, but
 some are never linked, including two Tier-1 "mandatory" Academy courses. I checked this for every task statement W1

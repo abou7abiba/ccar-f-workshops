@@ -1,6 +1,6 @@
 # M7 — CI/CD with Claude Code
 
-| ⏱ 25 min core · 55 min full | Exercise 1: — | Task statements **3.6**, **4.1**, **4.3**, **4.6** | Scenario **S5** Claude Code for CI/CD | Domains **D3**, **D4** |
+| ⏱ 42 min core · 74 min full (📚 20 min reading) | Exercise 1: — | Task statements **3.6**, **4.1**, **4.3**, **4.6** | Scenario **S5** Claude Code for CI/CD | Domains **D3**, **D4** |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -23,14 +23,29 @@ quality depends on **explicit criteria**: "report only these five categories, ne
 fewer false positives than "review this carefully". And a reviewer that **didn't write the code** (a
 fresh Claude instance) catches more than the author reviewing itself.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (20 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R11 · Run Claude Code programmatically (headless)](https://code.claude.com/docs/en/headless) | `-p`, `--output-format json`, structured output with `--json-schema` | M7a's command |
-| [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions) | Setup, and the `@claude` workflow | M7b |
-| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | **Sample questions 10–12** (Scenario 5) | CI/CD in the exam's own words |
-| [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action) *(if you haven't done this course)* | The lesson on the GitHub integration | The same setup, as a video |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 3.6, 4.3, 4.6 and sample questions 10 and 12 | CI/CD in the exam's own words | First read | 5 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/headless) | Headless: Basic usage; Get structured output; Auto-approve tools | M7a's command | First read | 5 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/github-actions) | GitHub Actions: Setup; Interactive and automation modes (who can trigger runs); Respond to @claude mentions | M7b | First read | 7 |
+| [R13 · Claude API docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | Structured outputs: Why use structured outputs; Strict tool use | Structured output, two ways (4.3) | First read | 1 |
+| [R7 · Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | Workflow: Evaluator-optimizer | An independent reviewer (4.6) | First read | 1 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/memory) | Memory (from M1) | CLAUDE.md as context for CI | Refresher (from M1) | 1 |
+
+**Courses, if you haven't done them** (+48 min at the Academy's times; not part of the module time):
+
+- [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action): “Routines and Headless”, “GitHub Actions and Code Review”. The same setup, as lessons. 14 min
+- [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api): “Structured data”. Structured output from the API. 9 min
+- [R18 · Tool use with the Messages API](https://academy.claude.com/courses/tool-use-with-the-messages-api): “Strict tool use: Stop rejecting your own calls”. Schema-exact tool calls (4.3). 10 min
+- [R19 · Introduction to evals](https://academy.claude.com/courses/introduction-to-evals): “Evals in production: CI, batch, and drift”. Running evals in CI, like the smoke eval. 15 min
+
+**⏩ Extended** (full path, +2 min):
+
+- [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716): Sample question 11 (batch processing, a Workshop 3 topic). The third S5 sample question. 2 min
 
 ### 🧰 Files
 
@@ -202,7 +217,7 @@ updating one.
   *restricting* the tools. On the exam, "restrict the reviewer to read-only tools" is the answer; in
   practice, add `--disallowedTools`, because current docs say `--allowedTools` only *pre-approves*.
 
-**Practise now**: ▶ [Open the M7 practice set (15 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m7)
+**Practise now**: ▶ [Open the M7 practice set (15 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m7) · offline: `uv run --no-project python ..\tools\practice.py w1-m7`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m7) and pick **W1-M7** under Workshop sets
 
 ### 🆘 Troubleshooting
 

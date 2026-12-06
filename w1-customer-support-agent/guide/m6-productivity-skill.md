@@ -1,6 +1,6 @@
 # M6 — A productivity skill: let Claude Code add tools the house way
 
-| ⏱ 15 min core · 25 min full | Exercise 1: — | Task statements **3.2** (2.5 stretch) | Scenario **S4** Developer productivity | Domain **D3** (20%) |
+| ⏱ 24 min core · 35 min full (📚 12 min reading) | Exercise 1: — | Task statements **3.2** (2.5 stretch) | Scenario **S4** Developer productivity | Domain **D3** (20%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -22,13 +22,24 @@ frontmatter fields matter for the exam:
 Knowing when a skill is the right home (an on-demand workflow) versus CLAUDE.md (always-on project
 knowledge) is a classic exam question.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (12 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R11 · Claude Code skills](https://code.claude.com/docs/en/skills) | Where skills live, and the frontmatter fields | The fields you'll write |
-| [R5 · Introduction to Agent Skills](https://anthropic.skilljar.com/introduction-to-agent-skills) | The lesson on when to use a skill (optional) | Skills vs CLAUDE.md vs subagents |
-| [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action) *(if you haven't done this course)* | The lesson on custom commands | Commands and skills, as the exam sees them |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statement 3.2 and sample question 4 | Commands and skills, as the exam sees them | First read | 2 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/skills) | Skills: Create your first skill; Frontmatter reference (the key fields); Pre-approve tools for a skill; Pass arguments to skills; Run skills in a subagent | The fields you'll write | First read | 10 |
+
+**Courses, if you haven't done them** (+54 min at the Academy's times; not part of the module time):
+
+- [R5 · Introduction to Agent Skills](https://anthropic.skilljar.com/introduction-to-agent-skills): “What are skills?”, “Creating your first skill”, “Configuration and multi-file skills”, “Skills vs. other Claude Code features”. Skills vs CLAUDE.md vs subagents. 40 min
+- [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action): “Verification Skills”. Packaging a repeated procedure as a skill. 7 min
+- [R20 · Claude Platform 101](https://academy.claude.com/courses/claude-platform-101): “Skills”. Skills on the Claude Platform. 7 min
+
+**⏩ Extended** (full path, +1 min):
+
+- [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716): Task statement 2.5. For the Grep/Glob stretch. 1 min
 
 ### 🧰 Files
 
@@ -151,7 +162,7 @@ skills, but the Exam Guide's answer for "a slash command the whole team gets fro
 **`.claude/commands/`** (personal ones go in `~/.claude/commands/`). A skill adds what a plain command
 can't: its own frontmatter (`context: fork`, `allowed-tools`) and supporting files.
 
-**Practise now**: ▶ [Open the M6 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m6)
+**Practise now**: ▶ [Open the M6 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m6) · offline: `uv run --no-project python ..\tools\practice.py w1-m6`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m6) and pick **W1-M6** under Workshop sets
 
 **Guide vs current docs:**
 

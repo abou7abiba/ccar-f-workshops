@@ -55,6 +55,40 @@ last stage is byte-for-byte the reference.
 It runs the unit tests only, so it needs no API key. The `checkpoints` job in `w1-ci.yml` runs it on
 every push to `solution`.
 
+## Reading plans ("Learn first")
+
+Each module's "📚 Learn first" section, the time in its header row, and the W1 README's time table and
+reading index are generated from `w1-customer-support-agent/guide/reading-plan.yaml`:
+
+```bash
+uv run --project w1-customer-support-agent python tools/check_reading.py w1 --write   # regenerate
+uv run --project w1-customer-support-agent python tools/check_reading.py w1           # check (also in CI)
+```
+
+The check fails if a task statement a module practises doesn't have its resources from
+`preparation-resources.md` §6 read by then, or if a generated part is out of date. Times: articles and docs
+by word count at 200 words a minute; Academy courses at the Academy's stated time divided by its lessons
+(academy.claude.com/courses), shown apart from the module time. Re-measure the word counts when a page
+changes a lot, and update `courses:` when the Academy changes a course.
+
+## The progress tracker
+
+`docs/CCAR-F_Progress_Tracker.html` is built from `tools/tracker/template.html` (resources, task statements,
+scenarios) plus each live workshop's `reading-plan.yaml` and the simulator's workshop sets (modules, their
+scenario, exercise steps, task statements, build and reading minutes, set sizes). Change the template or the
+plan, then rebuild:
+
+```bash
+uv run --project w1-customer-support-agent python tools/tracker/build_tracker.py            # docs/ copy
+uv run --project w1-customer-support-agent python tools/tracker/build_tracker.py --check    # also in CI
+uv run --project w1-customer-support-agent python tools/tracker/build_tracker.py --variant drive --out <folder>/CCAR-F_Progress_Tracker.html
+```
+
+The `drive` variant links the Exam Guide PDF, the sample exam and the Preparation Resources as local files next
+to the page; the `docs/` copy links them on the web. When W2 or W3 goes live, move it from the planned list in
+`build_tracker.py` to a live entry with its `folder`. Progress is kept in the browser (`localStorage` key
+`ccarf-tracker-v1`), so new items don't reset anyone's ticks.
+
 ## The exam simulator
 
 `docs/CCAR-F_Exam_Simulator.html` is built from the question bank (kept outside this repository, in the

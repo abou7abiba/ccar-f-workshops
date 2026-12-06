@@ -2,9 +2,9 @@ name: w1 · tests and smoke eval
 on:
   push:
     branches-ignore: [main]   # main holds the unfinished starter, so its tests are meant to fail
-    paths: ["w1-customer-support-agent/**", ".github/workflows/w1-*.yml"]
+    paths: ["w1-customer-support-agent/**", "tools/**", "docs/**", ".github/workflows/w1-*.yml"]
   pull_request:
-    paths: ["w1-customer-support-agent/**", ".github/workflows/w1-*.yml"]
+    paths: ["w1-customer-support-agent/**", "tools/**", "docs/**", ".github/workflows/w1-*.yml"]
 concurrency:
   group: w1-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +21,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - name: Reading plan and "Learn first" sections are in step
+        run: uv run python ../tools/check_reading.py w1
+      - name: Progress tracker is in step with the reading plan
+        run: uv run python ../tools/tracker/build_tracker.py --check
       - name: Unit tests (no API key needed)
         run: uv run pytest -q
 

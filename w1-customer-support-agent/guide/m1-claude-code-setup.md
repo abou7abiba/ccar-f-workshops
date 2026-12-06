@@ -1,6 +1,6 @@
 # M1 — Set up Claude Code for this project
 
-| ⏱ 20 min core · 30 min full | Exercise 1: — | Task statements **3.1**, **3.3**, **3.4**, **3.5** | Scenario **S2** Code generation with Claude Code | Domain **D3** (20%) |
+| ⏱ 41 min core · 54 min full (📚 24 min reading) | Exercise 1: — | Task statements **3.1**, **3.3**, **3.4**, **3.5** | Scenario **S2** Code generation with Claude Code | Domain **D3** (20%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -26,15 +26,25 @@ instruction belongs in:
 This repo already has a short shared `CLAUDE.md` at the root, and you'll write the workshop's own. Path
 rules keep tool-writing guidance out of the context when you're editing tests, and the reverse.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (24 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R11 · Claude Code memory](https://code.claude.com/docs/en/memory) | The memory locations, and path-specific rules | Which file loads when |
-| [R11 · Best practices](https://code.claude.com/docs/en/best-practices) | "Keep CLAUDE.md short" and "Scope rules to one part of the codebase" | What goes in CLAUDE.md and what goes in a rule |
-| [R11 · Plan mode](https://code.claude.com/docs/en/permission-modes) | "Analyze before you edit with plan mode" | When to plan first and when to just do it |
-| [R11 · Subagents](https://code.claude.com/docs/en/sub-agents) | The built-in subagents: **Explore** | Exploring without filling your main context |
-| [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action) *(if you haven't done this course)* | The lesson on CLAUDE.md and adding context | The same ideas, as a short video course |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 3.1, 3.3, 3.4, 3.5 and sample question 6 | What the exam asks about CLAUDE.md, rules and plan mode | First read | 5 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/memory) | Memory: where CLAUDE.md files go, how they load, rules in .claude/rules/, /memory | Which file loads when | First read | 9 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/best-practices) | Best practices: Keep CLAUDE.md short; Scope rules to one part of the codebase | What goes in CLAUDE.md and what goes in a rule | First read | 3 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/permission-modes) | Permission modes: Analyze before you edit with plan mode; Review and approve a plan | When to plan first and when to just do it | First read | 4 |
+| [R11 · Claude Code docs](https://code.claude.com/docs/en/sub-agents) | Subagents: Built-in subagents (Explore) | Exploring without filling your main context | First read | 3 |
+
+**Courses, if you haven't done them** (+20 min at the Academy's times; not part of the module time):
+
+- [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action): “Steering Long Sessions”, “A CLAUDE.md That Follows”, “Permission Modes”. The same ideas, as short lessons. 20 min
+
+**⏩ Extended** (full path, +3 min):
+
+- [R11 · Claude Code docs](https://code.claude.com/docs/en/memory): Memory: Import additional files. For the @import stretch. 3 min
 
 ### 🧰 Files
 
@@ -174,7 +184,7 @@ one huge CLAUDE.md for rules that only matter for some files (use path rules or 
 mode for a one-line fix, or skipping it for a large, unclear change; exploring a big codebase in the main
 conversation when the Explore subagent would keep your context clean.
 
-**Practise now**: ▶ [Open the M1 practice set (12 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m1)
+**Practise now**: ▶ [Open the M1 practice set (12 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m1) · offline: `uv run --no-project python ..\tools\practice.py w1-m1`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m1) and pick **W1-M1** under Workshop sets
 
 ### 🆘 Troubleshooting
 

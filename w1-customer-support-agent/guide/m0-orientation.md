@@ -1,6 +1,6 @@
 # M0 — Orientation: the problem, the repo, and how you'll check your work
 
-| ⏱ 10 min core · 20 min full | Exercise 1: overview | Task statements: none yet | Scenario **S1** | Domains D1, D2, D5 |
+| ⏱ 13 min core · 23 min full (📚 6 min reading) | Exercise 1: overview | Task statements: none yet | Scenario **S1** | Domains D1, D2, D5 |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -16,12 +16,14 @@ first-contact resolution while knowing when to hand off. Every module of this wo
 part of that scenario, and Exam Guide **Exercise 1** gives the order: tools, loop, errors, hooks,
 multi-concern requests.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (6 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | "Scenario 1: Customer Support Resolution Agent" and "Exercise 1" | The spec for this workshop |
-| [Architecture page](architecture.md) | Section 1 (the runtime) and the sequence diagram | How the pieces fit at runtime |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Scenario 1 and Exercise 1 | The spec for this workshop | First read | 2 |
+| [Architecture page](architecture.md) | Sections 1–2: the runtime and the sequence diagram | How the pieces fit at runtime | First read | 4 |
 
 ### 🧰 Files
 

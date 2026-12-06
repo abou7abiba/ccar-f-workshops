@@ -2,8 +2,9 @@
 
 **Exam scenario:** S1 Customer Support Resolution Agent, guided by Exam Guide **Exercise 1**
 **Also practiced:** S2 Code generation with Claude Code · S4 Developer productivity · S5 Claude Code for CI/CD
-**Time:** about **3 hours** on the core path, **5–6 hours** on the full path (with every step marked
-⏩ *Extended*), plus about 2 hours of reading beforehand
+**Time:** about **5 hours** on the core path and **8 hours** on the full path (with every step marked
+⏩ *Extended*), **reading included**: each module starts with the reading it needs. Add up to about 3.5 hours
+if you haven't done the Academy courses the modules point to. [Times per module](#time-per-module).
 **Format:** fully self-paced. There's no facilitator: the tests tell you when a module is done, hints
 are folded under each step, and the `solution` branch has the reference for every file.
 
@@ -44,26 +45,51 @@ walkthrough of one request.
 
 ## Before you start
 
-### 1. Read (about 2 hours)
+### 1. Prepare (about 10 minutes, no reading yet)
 
-Do this the day before. Each module also starts with a 2–3 minute targeted read.
+You read **as you go**: each module begins with a timed "📚 Learn first" list of exactly what that module
+needs, and a resource read once is only a quick refresher later. So there's no pre-read. Before M0:
 
-| # | Read | Why | Time |
+- [ ] Get a **Claude Platform API key** with a spend limit, or your own endpoint's details (see "Choose
+      your model endpoint" below). Unit tests don't need it, so M0–M2 can start without one.
+- [ ] Decide **fork or clone** (M7 needs a GitHub repository you own; see below).
+- [ ] Note which **Academy courses** you've already done: R2 *Building with the Claude API*, R3 *Claude Code
+      in Action*, R4 *Introduction to MCP*, R5 *Introduction to Agent Skills*, R18 *Tool use with the
+      Messages API*, R19 *Introduction to evals*, R20 *Claude Platform 101*. Each module lists the lessons it
+      builds on as *if you haven't done them*, with their time.
+- [ ] Open the [progress tracker](../docs/CCAR-F_Progress_Tracker.html) if you want to tick off resources and
+      modules as you go.
+
+**Do the modules in order.** Each one builds on the code *and* the reading of the ones before it. If you
+jump ahead with a checkpoint tag, do the skipped modules' "Learn first" too.
+
+**What you'll read, and where** (R-numbers are the [Preparation Resources](../docs/preparation-resources.md),
+which map every resource to the exam's domains and task statements):
+
+<!-- generated:reading-index -->
+| Resource | Read in | Refreshed in | Course lessons in |
 |---|---|---|---|
-| 1 | [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716): Scenario 1, Exercise 1, task statements 1.1, 1.4, 1.5, 2.1, 2.2, 5.2 | The spec for this workshop | 20 min |
-| 2 | [R9 · Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | M2: tool descriptions and errors | 20 min |
-| 3 | [R7 · Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | M3, M5: the loop and when to use judgment | 15 min |
-| 4 | [R13 · Implement tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | M3: the raw loop | 20 min |
-| 5 | [R12 · Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) and [hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | M3, M4 | 25 min |
-| 6 | [R11 · Claude Code memory](https://code.claude.com/docs/en/memory), [skills](https://code.claude.com/docs/en/skills) and [headless mode](https://code.claude.com/docs/en/headless) | M1, M6, M7 | 30 min |
-| 7 | [R14 · MCP specification: Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) (`isError`, tool errors vs protocol errors) | M2: structured errors | 10 min |
-| 8 | [R10 · Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | M5: case facts and context | 15 min |
+| P4 · Anti-patterns catalog (practice resource) | M4 | — | — |
+| R1 · Exam Guide | M0, M1, M2, M3, M4, M5, M6, M7 | — | — |
+| R2 · Building with the Claude API | — | — | M2, M3, M5, M7 |
+| R3 · Claude Code in Action | — | — | M1, M4, M6, M7 |
+| R4 · Introduction to Model Context Protocol | — | — | M2, M3 |
+| R5 · Introduction to Agent Skills | — | — | M6 |
+| R7 · Building effective agents | M3, M5, M7 | — | — |
+| R8 · How we built our multi-agent research system | M2 | — | — |
+| R9 · Writing effective tools for agents | M2 | M3 | — |
+| R10 · Effective context engineering for AI agents | M5 | — | — |
+| R11 · Claude Code docs | M1, M6, M7 | M7 | — |
+| R12 · Agent SDK docs | M3, M4 | — | — |
+| R13 · Claude API docs | M2, M3, M5, M7 | — | — |
+| R14 · MCP specification | M2 | — | — |
+| R18 · Tool use with the Messages API | — | — | M2, M3, M7 |
+| R19 · Introduction to evals | — | — | M5, M7 |
+| R20 · Claude Platform 101 | — | — | M3, M5, M6 |
+<!-- /generated:reading-index -->
 
-Rows 1, 2, 5, 7 and 8 are the Scenario 1 must-reads in the resources file (§7). The R-numbers refer to the
-[Preparation Resources](../docs/preparation-resources.md), where each resource is mapped to the exam domains
-and task statements. **If you follow its ~40 h study plan (§8),** this reading is part of steps 1–5 there,
-and building this workshop is step 6, so don't count the hours twice. The modules also point to lessons in the
-Tier-1 Academy courses (R2, R3, R4), marked *if you haven't done this course*.
+If you follow the Preparation Resources' study plan (§8), this reading is part of its steps 1–5, so don't
+count the hours twice.
 
 ### 2. Set up (about 15 minutes)
 
@@ -120,22 +146,42 @@ Open **this folder** (`w1-customer-support-agent`) in VS Code, not the repositor
 
 ## Modules
 
-| Module | You build | Exercise 1 step | Scenario | Core | Full |
-|---|---|---|---|---|---|
-| [M0 Orientation](guide/m0-orientation.md) | Nothing yet: understand the problem, the repo and how to check your work | — | S1 | 10 min | 20 min |
-| [M1 Claude Code setup](guide/m1-claude-code-setup.md) | Project CLAUDE.md and path-scoped rules; explore with the Explore subagent and plan mode | — | **S2** | 20 min | 30 min |
-| [M2 Tools and errors](guide/m2-tools-and-errors.md) | Four MCP tools with clear descriptions, structured errors and one payout per entitlement | 1, 3 | S1 | 35 min | 60 min |
-| [M3 The agentic loop](guide/m3-agentic-loop.md) | The `stop_reason` loop by hand (with a forced handoff), then the same agent on the Agent SDK | 2 | S1 | 25 min | 40 min |
-| [M4 Enforcement in code](guide/m4-enforcement-in-code.md) | The identity gate, the $500 refund hook, and normalized tool output with a PostToolUse audit hook | 4 | S1 | 25 min | 40 min |
-| [M5 Judgment and context](guide/m5-judgment-and-context.md) | Escalation criteria, few-shot examples, multi-issue handling, case facts | 5 | S1 | 20 min | 45 min |
-| [Failure lab](guide/failure-lab.md) *(optional)* | Diagnose four broken agents from test and eval output | — | S1 | — | 20 min |
-| [M6 A productivity skill](guide/m6-productivity-skill.md) | A `/new-tool` Claude Code skill, then a sixth tool built with it | — | **S4** | 15 min | 25 min |
-| [M7 CI/CD with Claude Code](guide/m7-ci-cd.md) | A `claude -p` structured PR review, and `@claude` on GitHub | — | **S5** | 25 min | 55 min |
-| [Wrap-up](guide/wrap-up.md) | Definition-of-done checklist and an exam-style practice set | — | All | 10 min | 20 min |
-| **Total** | | | | **≈ 3 h** | **≈ 5–6 h** |
+| Module | You build | Exercise 1 step | Scenario |
+|---|---|---|---|
+| [M0 Orientation](guide/m0-orientation.md) | Nothing yet: understand the problem, the repo and how to check your work | — | S1 |
+| [M1 Claude Code setup](guide/m1-claude-code-setup.md) | Project CLAUDE.md and path-scoped rules; explore with the Explore subagent and plan mode | — | **S2** |
+| [M2 Tools and errors](guide/m2-tools-and-errors.md) | Four MCP tools with clear descriptions, structured errors and one payout per entitlement | 1, 3 | S1 |
+| [M3 The agentic loop](guide/m3-agentic-loop.md) | The `stop_reason` loop by hand (with a forced handoff), then the same agent on the Agent SDK | 2 | S1 |
+| [M4 Enforcement in code](guide/m4-enforcement-in-code.md) | The identity gate, the $500 refund hook, and normalized tool output with a PostToolUse audit hook | 4 | S1 |
+| [M5 Judgment and context](guide/m5-judgment-and-context.md) | Escalation criteria, few-shot examples, multi-issue handling, case facts | 5 | S1 |
+| [Failure lab](guide/failure-lab.md) *(optional)* | Diagnose four broken agents from test and eval output | — | S1 |
+| [M6 A productivity skill](guide/m6-productivity-skill.md) | A `/new-tool` Claude Code skill, then a sixth tool built with it | — | **S4** |
+| [M7 CI/CD with Claude Code](guide/m7-ci-cd.md) | A `claude -p` structured PR review, and `@claude` on GitHub | — | **S5** |
+| [Wrap-up](guide/wrap-up.md) | Definition-of-done checklist and an exam-style practice set | — | All |
 
-The core path is what the exam needs; steps marked **⏩ Extended** deepen it. The times assume an
-experienced Python developer doing this for the first time, and they'll be adjusted after a pilot.
+<a id="time-per-module"></a>**Time per module** (minutes). *Reading* is the module's "Learn first", counted in
+*Core* and *Full*. Courses are shown apart, at the Academy's stated times, for the lessons you haven't done.
+
+<!-- generated:times -->
+| Module | Reading | Core | Full | Courses, if you haven't done them |
+|---|---|---|---|---|
+| [M0 Orientation](guide/m0-orientation.md) | 6 | 13 | 23 | — |
+| [M1 Claude Code setup](guide/m1-claude-code-setup.md) | 24 | 41 | 54 | +20 |
+| [M2 Tools and errors](guide/m2-tools-and-errors.md) | 13 | 45 | 73 | +39 |
+| [M3 The agentic loop](guide/m3-agentic-loop.md) | 24 | 46 | 64 | +79 |
+| [M4 Enforcement in code](guide/m4-enforcement-in-code.md) | 10 | 32 | 57 | +7 |
+| [M5 Judgment and context](guide/m5-judgment-and-context.md) | 20 | 37 | 62 | +70 |
+| [Failure lab (optional)](guide/failure-lab.md) | — | — | 20 | — |
+| [M6 A productivity skill](guide/m6-productivity-skill.md) | 12 | 24 | 35 | +54 |
+| [M7 CI/CD with Claude Code](guide/m7-ci-cd.md) | 20 | 42 | 74 | +48 |
+| [Wrap-up](guide/wrap-up.md) | — | 10 | 20 | — |
+| **Total** | **129 min** | **4 h 50** | **8 h 02** | **+5 h 17** |
+<!-- /generated:times -->
+
+The core path is what the exam needs; steps marked **⏩ Extended** deepen it. Articles and docs are timed at
+200 words a minute; the build times assume an experienced Python developer doing this for the first time,
+and they'll be adjusted after a pilot. The times are generated from
+[guide/reading-plan.yaml](guide/reading-plan.yaml) by `tools/check_reading.py`.
 
 Check where you are at any time, from this folder:
 
@@ -174,7 +220,7 @@ The `solution` branch holds the reference implementation, and there's a tag afte
 | Compare one of your files with the reference | `git diff solution -- src/support_agent/hooks.py` |
 | Replace one file with the reference | `git restore --source=solution -- src/support_agent/hooks.py` |
 | Start a file over from the starter | `git restore --source=main -- src/support_agent/hooks.py` |
-| Skip ahead: everything done up to the end of M4 | `git switch -c catch-up-m4 w1-m4` |
+| Skip ahead: everything done up to the end of M4 | `git switch -c catch-up-m4 w1-m4` (then do M1–M4's "Learn first" too: later modules build on that reading) |
 
 If a module takes more than about 10 minutes longer than its time box, take the reference for that
 module and move on. Understanding the next module matters more than finishing this one by hand.
@@ -194,4 +240,5 @@ module and move on. Understanding the next module matters more than finishing th
 
 **Practice** in the CCAR-F Exam Simulator: ▶ [Open the W1 practice set (69 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-all).
 Each module links its own set. Offline, run `uv run --no-project python ..\tools\practice.py w1-all`
-(or any module's set, like `w1-m2`).
+(or any module's set, like `w1-m2`), or open your [local copy](../docs/CCAR-F_Exam_Simulator.html#set=w1-all)
+and pick **W1 · All modules** under Workshop sets.

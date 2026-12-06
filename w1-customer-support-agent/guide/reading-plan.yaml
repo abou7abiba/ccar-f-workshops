@@ -1,0 +1,181 @@
+# Workshop 1 reading plan: what each module reads, and how long it takes.
+#
+# The "Learn first" section of every module, the module times in the guides and the README tables are
+# GENERATED from this file by tools/check_reading.py. Edit this file, then run:
+#     uv run --no-project python tools/check_reading.py w1 --write     (from the repository root)
+# and check it with:
+#     uv run --no-project python tools/check_reading.py w1
+#
+# How time is computed
+#   first / refresher / extended items: words in the sections named in "part", code samples excluded,
+#     at `rate_wpm`, rounded up to a whole minute. A refresher is `refresher_min`.
+#   courses: the time the Academy states for the course (academy.claude.com/courses) divided by its lessons,
+#     times the lessons named. Shown as "if you haven't done this course"; not counted in the module time.
+#   minutes: an explicit value, for items with no word count (e.g. a repository).
+# Word counts: Exam Guide sections counted from the PDF; Claude Code docs counted from the page text;
+#   other pages' sections estimated from reading them (about ±20%). Measured on 2026-12-06.
+#
+# kind: first (counted, core) · refresher (counted, core) · course (shown separately) · extended (full path only)
+
+rate_wpm: 200
+refresher_min: 1
+
+resources:
+  R1:  {name: "Exam Guide", url: "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716"}
+  ARCH: {name: "Architecture page", url: "architecture.md"}
+  R2:  {name: "Building with the Claude API", url: "https://anthropic.skilljar.com/claude-with-the-anthropic-api"}
+  R3:  {name: "Claude Code in Action", url: "https://anthropic.skilljar.com/claude-code-in-action"}
+  R4:  {name: "Introduction to Model Context Protocol", url: "https://anthropic.skilljar.com/introduction-to-model-context-protocol"}
+  R5:  {name: "Introduction to Agent Skills", url: "https://anthropic.skilljar.com/introduction-to-agent-skills"}
+  R7:  {name: "Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents"}
+  R8:  {name: "How we built our multi-agent research system", url: "https://www.anthropic.com/engineering/multi-agent-research-system"}
+  R9:  {name: "Writing effective tools for agents", url: "https://www.anthropic.com/engineering/writing-tools-for-agents"}
+  R10: {name: "Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"}
+  R11: {name: "Claude Code docs", url: "https://code.claude.com/docs"}
+  R12: {name: "Agent SDK docs", url: "https://code.claude.com/docs/en/agent-sdk/overview"}
+  R13: {name: "Claude API docs", url: "https://platform.claude.com/docs"}
+  R14: {name: "MCP specification", url: "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"}
+  R18: {name: "Tool use with the Messages API", url: "https://academy.claude.com/courses/tool-use-with-the-messages-api"}
+  R19: {name: "Introduction to evals", url: "https://academy.claude.com/courses/introduction-to-evals"}
+  R20: {name: "Claude Platform 101", url: "https://academy.claude.com/courses/claude-platform-101"}
+  P4:  {name: "Anti-patterns catalog (practice resource)", url: "https://github.com/ahmdhsn-dev/ccaf-study-guide"}
+
+courses:   # Academy-stated length (minutes) and lesson count
+  R2:  {minutes: 540, lessons: 67}
+  R3:  {minutes: 60, lessons: 9}
+  R4:  {minutes: 60, lessons: 10}
+  R5:  {minutes: 60, lessons: 6}
+  R18: {minutes: 90, lessons: 9}
+  R19: {minutes: 60, lessons: 4}
+  R20: {minutes: 90, lessons: 13}
+
+# Resources the coverage check doesn't require (practice banks and optional resources).
+not_required: [P1, P2, P3, P4, P5, P6, P7, R15, R16, R17]
+
+modules:
+  M0:
+    title: Orientation
+    guide: m0-orientation.md
+    scenario: S1
+    exercise: "Ex1 (overview)"
+    build: {core: 7, full: 17}
+    practises: {P: [], R: []}
+    items:
+      - {res: R1, kind: first, words: 276, part: "Scenario 1 and Exercise 1", why: "The spec for this workshop"}
+      - {res: ARCH, kind: first, words: 740, part: "Sections 1–2: the runtime and the sequence diagram", why: "How the pieces fit at runtime"}
+  M1:
+    title: Claude Code setup
+    guide: m1-claude-code-setup.md
+    scenario: S2
+    exercise: "Ex2"
+    build: {core: 17, full: 27}
+    practises: {P: ["3.1", "3.3", "3.4"], R: ["3.5"]}
+    items:
+      - {res: R1, kind: first, words: 911, part: "Task statements 3.1, 3.3, 3.4, 3.5 and sample question 6", why: "What the exam asks about CLAUDE.md, rules and plan mode"}
+      - {res: R11, kind: first, words: 1741, url: "https://code.claude.com/docs/en/memory", part: "Memory: where CLAUDE.md files go, how they load, rules in .claude/rules/, /memory", why: "Which file loads when"}
+      - {res: R11, kind: first, words: 406, url: "https://code.claude.com/docs/en/best-practices", part: "Best practices: Keep CLAUDE.md short; Scope rules to one part of the codebase", why: "What goes in CLAUDE.md and what goes in a rule"}
+      - {res: R11, kind: first, words: 610, url: "https://code.claude.com/docs/en/permission-modes", part: "Permission modes: Analyze before you edit with plan mode; Review and approve a plan", why: "When to plan first and when to just do it"}
+      - {res: R11, kind: first, words: 600, url: "https://code.claude.com/docs/en/sub-agents", part: "Subagents: Built-in subagents (Explore)", why: "Exploring without filling your main context"}
+      - {res: R3, kind: course, lessons: ["Steering Long Sessions", "A CLAUDE.md That Follows", "Permission Modes"], why: "The same ideas, as short lessons"}
+      - {res: R11, kind: extended, words: 448, url: "https://code.claude.com/docs/en/memory", part: "Memory: Import additional files", why: "For the @import stretch"}
+  M2:
+    title: Tools and errors
+    guide: m2-tools-and-errors.md
+    scenario: S1
+    exercise: "Ex1 steps 1, 3"
+    build: {core: 32, full: 57}
+    practises: {P: ["2.1", "2.2"], R: ["1.4", "4.3", "5.1", "5.3"]}
+    items:
+      - {res: R1, kind: first, words: 560, part: "Task statements 2.1, 2.2 and sample question 2", why: "What the exam asks about tool design and errors"}
+      - {res: R9, kind: first, words: 1170, part: "Choosing the right tools; Namespacing; Returning meaningful context; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions", why: "Descriptions, boundaries and trimmed output"}
+      - {res: R14, kind: first, words: 180, part: "Tools: Error handling (isError)", why: "How tool errors reach the model"}
+      - {res: R13, kind: first, words: 550, url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use", part: "Implement tool use: Specifying client tools; Best practices for tool definitions", why: "What makes a tool definition good"}
+      - {res: R4, kind: course, lessons: ["Introducing MCP", "Defining tools with MCP"], why: "What an MCP tool is"}
+      - {res: R2, kind: course, lessons: ["Tool functions", "Tool schemas"], why: "Writing a tool and its schema"}
+      - {res: R18, kind: course, lessons: ["Creating tools that Claude picks"], why: "Fixing tool misrouting"}
+      - {res: R8, kind: extended, words: 445, part: "Production reliability and engineering challenges", why: "Errors as context for the next step (5.3)"}
+  M3:
+    title: The agentic loop
+    guide: m3-agentic-loop.md
+    scenario: S1
+    exercise: "Ex1 step 2"
+    build: {core: 22, full: 37}
+    practises: {P: ["1.1", "2.3"], R: ["1.7"]}
+    items:
+      - {res: R1, kind: first, words: 347, part: "Task statements 1.1 and 2.3", why: "What the exam asks about the loop and tool_choice"}
+      - {res: R13, kind: first, words: 805, url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls", part: "Handle tool calls: Handling results from client tools; Handling errors with is_error", why: "The exact tool_result shapes"}
+      - {res: R13, kind: first, words: 610, url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use", part: "Implement tool use: Forcing tool use; Model responses with tools", why: "tool_choice for step 4"}
+      - {res: R12, kind: first, words: 600, url: "https://code.claude.com/docs/en/agent-sdk/overview", part: "Agent SDK overview", why: "What the SDK runs for you"}
+      - {res: R12, kind: first, words: 950, url: "https://code.claude.com/docs/en/agent-sdk/custom-tools", part: "Custom tools: Create, Call, Configure allowed tools, Handle errors", why: "Why the tools are named mcp__support__…"}
+      - {res: R7, kind: first, words: 640, part: "What are agents?; Building block: the augmented LLM; Agents", why: "The loop, in Anthropic's own terms"}
+      - {res: R9, kind: refresher, part: "Choosing the right tools", why: "Few, well-scoped tools (2.3)"}
+      - {res: R20, kind: course, lessons: ["The agent loop explained", "What is tool use?"], why: "The loop, from first principles"}
+      - {res: R2, kind: course, lessons: ["Introducing tool use", "Handling message blocks", "Sending tool results", "Multi-turn conversations with tools", "Implementing multiple turns", "Using multiple tools"], why: "The same loop, built step by step"}
+      - {res: R18, kind: course, lessons: ["Parallel tool calling: Cut the latency"], why: "Several tool calls in one response"}
+      - {res: R4, kind: course, lessons: ["MCP clients"], why: "What sdk_server.py builds for M3b"}
+      - {res: R12, kind: extended, words: 600, url: "https://code.claude.com/docs/en/agent-sdk/sessions", part: "Sessions", why: "For the 1.7 stretch"}
+  M4:
+    title: Enforcement in code
+    guide: m4-enforcement-in-code.md
+    scenario: S1
+    exercise: "Ex1 step 4"
+    build: {core: 22, full: 37}
+    practises: {P: ["1.4", "1.5"], R: []}
+    items:
+      - {res: R1, kind: first, words: 454, part: "Task statements 1.4, 1.5 and sample question 1", why: "Why a prompt instruction isn't enough when compliance must be guaranteed"}
+      - {res: R12, kind: first, words: 1264, url: "https://code.claude.com/docs/en/agent-sdk/hooks", part: "Hooks: How hooks work; Matchers; Callback functions (inputs and outputs)", why: "The exact hook shapes"}
+      - {res: R3, kind: course, lessons: ["Hooks"], why: "Hooks in Claude Code itself: same events, same idea"}
+      - {res: P4, kind: extended, minutes: 10, part: "Prompt-only enforcement", why: "The trap the exam sets around this topic"}
+  M5:
+    title: Judgment and context
+    guide: m5-judgment-and-context.md
+    scenario: S1
+    exercise: "Ex1 step 5"
+    build: {core: 17, full: 42}
+    practises: {P: ["5.1", "5.2"], R: ["1.4", "1.6", "4.1", "4.2"]}
+    items:
+      - {res: R1, kind: first, words: 1133, part: "Task statements 1.6, 4.1, 4.2, 5.1, 5.2 and sample question 3", why: "Escalation, examples and context, in the exam's own words"}
+      - {res: R13, kind: first, words: 410, url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", part: "Prompting best practices: Be clear and direct; Use examples effectively; Structure prompts with XML tags; Long context prompting", why: "Criteria, few-shot and where facts go"}
+      - {res: R10, kind: first, words: 1630, part: "The anatomy of effective context; Context engineering for long-horizon tasks", why: "The case-facts block"}
+      - {res: R7, kind: first, words: 335, part: "Workflows: prompt chaining; routing; parallelization", why: "Splitting a message with several issues (1.6)"}
+      - {res: R2, kind: course, lessons: ["Being clear and direct", "Being specific", "Structure with XML tags", "Providing examples"], why: "Prompting with criteria and examples"}
+      - {res: R19, kind: course, lessons: ["Build a minimum viable eval", "Iterate the prompt before you upgrade the model"], why: "How to use the golden evals while you iterate"}
+      - {res: R20, kind: course, lessons: ["Context management"], why: "Keeping the right facts in view"}
+  M6:
+    title: A productivity skill
+    guide: m6-productivity-skill.md
+    scenario: S4
+    exercise: "Ex2"
+    build: {core: 12, full: 22}
+    practises: {P: ["3.2"], R: ["2.5"]}
+    items:
+      - {res: R1, kind: first, words: 328, part: "Task statement 3.2 and sample question 4", why: "Commands and skills, as the exam sees them"}
+      - {res: R11, kind: first, words: 1970, url: "https://code.claude.com/docs/en/skills", part: "Skills: Create your first skill; Frontmatter reference (the key fields); Pre-approve tools for a skill; Pass arguments to skills; Run skills in a subagent", why: "The fields you'll write"}
+      - {res: R5, kind: course, lessons: ["What are skills?", "Creating your first skill", "Configuration and multi-file skills", "Skills vs. other Claude Code features"], why: "Skills vs CLAUDE.md vs subagents"}
+      - {res: R3, kind: course, lessons: ["Verification Skills"], why: "Packaging a repeated procedure as a skill"}
+      - {res: R20, kind: course, lessons: ["Skills"], why: "Skills on the Claude Platform"}
+      - {res: R1, kind: extended, words: 194, part: "Task statement 2.5", why: "For the Grep/Glob stretch"}
+  M7:
+    title: CI/CD with Claude Code
+    guide: m7-ci-cd.md
+    scenario: S5
+    exercise: "Ex2"
+    build: {core: 22, full: 52}
+    practises: {P: ["3.6"], R: ["4.1", "4.3", "4.6"]}
+    items:
+      - {res: R1, kind: first, words: 991, part: "Task statements 3.6, 4.3, 4.6 and sample questions 10 and 12", why: "CI/CD in the exam's own words"}
+      - {res: R11, kind: first, words: 1000, url: "https://code.claude.com/docs/en/headless", part: "Headless: Basic usage; Get structured output; Auto-approve tools", why: "M7a's command"}
+      - {res: R11, kind: first, words: 1400, url: "https://code.claude.com/docs/en/github-actions", part: "GitHub Actions: Setup; Interactive and automation modes (who can trigger runs); Respond to @claude mentions", why: "M7b"}
+      - {res: R13, kind: first, words: 150, url: "https://platform.claude.com/docs/en/build-with-claude/structured-outputs", part: "Structured outputs: Why use structured outputs; Strict tool use", why: "Structured output, two ways (4.3)"}
+      - {res: R7, kind: first, words: 130, part: "Workflow: Evaluator-optimizer", why: "An independent reviewer (4.6)"}
+      - {res: R11, kind: refresher, url: "https://code.claude.com/docs/en/memory", part: "Memory (from M1)", why: "CLAUDE.md as context for CI"}
+      - {res: R3, kind: course, lessons: ["Routines and Headless", "GitHub Actions and Code Review"], why: "The same setup, as lessons"}
+      - {res: R2, kind: course, lessons: ["Structured data"], why: "Structured output from the API"}
+      - {res: R18, kind: course, lessons: ["Strict tool use: Stop rejecting your own calls"], why: "Schema-exact tool calls (4.3)"}
+      - {res: R19, kind: course, lessons: ["Evals in production: CI, batch, and drift"], why: "Running evals in CI, like the smoke eval"}
+      - {res: R1, kind: extended, words: 217, part: "Sample question 11 (batch processing, a Workshop 3 topic)", why: "The third S5 sample question"}
+
+# Modules without a reading section (their time is build only)
+extras:
+  FL: {title: "Failure lab (optional)", guide: failure-lab.md, build: {core: 0, full: 20}, practises: {P: [], R: ["2.1", "1.4", "1.1", "4.1"]}}
+  WU: {title: "Wrap-up", guide: wrap-up.md, build: {core: 10, full: 20}}

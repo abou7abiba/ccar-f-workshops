@@ -1,6 +1,6 @@
 # M3 — The agentic loop: by hand, then with the Agent SDK
 
-| ⏱ 25 min core · 40 min full | Exercise 1 · step **2** | Task statements **1.1**, **2.3** (1.7 stretch) | Scenario **S1** | Domain **D1** (27%) |
+| ⏱ 46 min core · 64 min full (📚 24 min reading) | Exercise 1 · step **2** | Task statements **1.1**, **2.3** (1.7 stretch) | Scenario **S1** | Domain **D1** (27%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -25,16 +25,30 @@ exam's questions about it) obvious.
 tools). After the hook blocks a refund, "please escalate" in a message is a hope; forcing
 `escalate_to_human` on the next request makes the handoff happen in code.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (24 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R13 · Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | Returning `tool_result` blocks (`tool_use_id`, `is_error`) | The exact message shapes |
-| [R12 · Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) | What the SDK runs for you, and the main options | M3b |
-| [R13 · Implement tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) | "Forcing tool use" (`tool_choice`) | Step 4 |
-| [R12 · Agent SDK custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) | In-process MCP servers and `allowed_tools` | Why the tools are named `mcp__support__…` |
-| [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api) *(if you haven't done this course)* | The tool use lessons, up to running several tools in a loop | The same loop, step by step (task statement 1.1) |
-| [R4 · Introduction to MCP](https://anthropic.skilljar.com/introduction-to-model-context-protocol) *(if you haven't done this course)* | The lessons on defining tools in a server | What `sdk_server.py` builds for M3b |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 1.1 and 2.3 | What the exam asks about the loop and tool_choice | First read | 2 |
+| [R13 · Claude API docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | Handle tool calls: Handling results from client tools; Handling errors with is_error | The exact tool_result shapes | First read | 5 |
+| [R13 · Claude API docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) | Implement tool use: Forcing tool use; Model responses with tools | tool_choice for step 4 | First read | 4 |
+| [R12 · Agent SDK docs](https://code.claude.com/docs/en/agent-sdk/overview) | Agent SDK overview | What the SDK runs for you | First read | 3 |
+| [R12 · Agent SDK docs](https://code.claude.com/docs/en/agent-sdk/custom-tools) | Custom tools: Create, Call, Configure allowed tools, Handle errors | Why the tools are named mcp__support__… | First read | 5 |
+| [R7 · Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | What are agents?; Building block: the augmented LLM; Agents | The loop, in Anthropic's own terms | First read | 4 |
+| [R9 · Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | Choosing the right tools | Few, well-scoped tools (2.3) | Refresher (from M2) | 1 |
+
+**Courses, if you haven't done them** (+79 min at the Academy's times; not part of the module time):
+
+- [R20 · Claude Platform 101](https://academy.claude.com/courses/claude-platform-101): “The agent loop explained”, “What is tool use?”. The loop, from first principles. 14 min
+- [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api): “Introducing tool use”, “Handling message blocks”, “Sending tool results”, “Multi-turn conversations with tools”, “Implementing multiple turns”, “Using multiple tools”. The same loop, built step by step. 49 min
+- [R18 · Tool use with the Messages API](https://academy.claude.com/courses/tool-use-with-the-messages-api): “Parallel tool calling: Cut the latency”. Several tool calls in one response. 10 min
+- [R4 · Introduction to Model Context Protocol](https://anthropic.skilljar.com/introduction-to-model-context-protocol): “MCP clients”. What sdk_server.py builds for M3b. 6 min
+
+**⏩ Extended** (full path, +3 min):
+
+- [R12 · Agent SDK docs](https://code.claude.com/docs/en/agent-sdk/sessions): Sessions. For the 1.7 stretch. 3 min
 
 ### 🧰 Files
 
@@ -208,7 +222,7 @@ The Agent SDK has no `tool_choice` option: there, the hook's deny reason redirec
 **Guide vs current docs:** current docs say forced (`tool`) and `any` aren't supported together with
 extended thinking. On the exam, answer as the Exam Guide says: forcing a tool guarantees that call.
 
-**Practise now**: ▶ [Open the M3 practice set (10 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m3)
+**Practise now**: ▶ [Open the M3 practice set (10 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m3) · offline: `uv run --no-project python ..\tools\practice.py w1-m3`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m3) and pick **W1-M3** under Workshop sets
 
 ### 🆘 Troubleshooting
 

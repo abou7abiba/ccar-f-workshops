@@ -18,7 +18,7 @@ All three are set in the same fictional company, **Harbor & Pine Home Goods**, s
 | **S2 track: Claude Code builds it** | CLAUDE.md, path rules, plan mode | Explore subagent, `/compact`, resume and fork sessions | TDD iteration and input/output examples to refine extraction prompts |
 | **S4 track: productivity tool** | `/new-tool` skill (`context: fork`) | Research skill + custom subagent definitions | Schema-and-fixture generator skill |
 | **S5 track: CI/CD** | `claude -p --json-schema` PR review + `@claude` Action | Scheduled research job with structured output in Actions | Extraction accuracy eval + independent reviewer pass in CI |
-| **Duration** | 3 h core, 5–6 h full + 2 h pre-work | 3 h + pre-work (TBC) | 3 h + pre-work (TBC) |
+| **Duration** | ≈ 5 h core, ≈ 8 h full, reading included (+ courses not done yet) | TBC, same model | TBC, same model |
 
 ---
 
@@ -29,10 +29,16 @@ Each workshop is planned and built the same way:
 1. **Business problem.** Company context, metrics today vs target, and requirements or policies, each marked **code-enforced** or **judgment**.
 2. **Golden set.** 8–10 acceptance cases that define "done" and are checked on behavior, not wording.
 3. **Modules.** Each module ties to an Exam Guide exercise step and specific task statements.
-4. **Guide modules in one template:** 🎯 Objective · 📚 Learn first (linked to [Preparation Resources](preparation-resources.md)) · 🧰 Files · 🛠 Steps (with Claude Code prompts) · ✅ Check · 🔍 Compare with the solution · 🧠 Exam lens (linked simulator questions) · 🆘 Troubleshooting · ➕ Stretch. see Workshop 1.
+4. **Guide modules in one template:** 🎯 Objective · 📚 Learn first (the module's own reading, timed; see below) · 🧰 Files · 🛠 Steps (with Claude Code prompts) · ✅ Check · 🔍 Compare with the solution · 🧠 Exam lens (linked simulator questions) · 🆘 Troubleshooting · ➕ Stretch. see Workshop 1.
 5. **Starter and solution on Git branches.** `main` holds the starter (plumbing, `TODO(Mx)` stubs, tests as the spec); `solution` holds the reference, one commit per module, with checkpoint tags `wN-m1` … `wN-mK`.
-6. **Extension tracks.** S2 (Claude Code builds it), S4 (a productivity tool that speeds up this build), S5 (CI/CD with Claude Code).
-7. **Wrap-up.** A definition-of-done checklist plus exam-format practice: the workshop's practice set in the [CCAR-F Exam Simulator](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html) (every question its modules practise) and a short set of scenario MCQs with distractors, including "where does this rule belong?" questions.
+6. **Reading as you go.** There's no pre-read. Each module's "📚 Learn first" lists exactly the parts of the
+   [Preparation Resources](preparation-resources.md) that module needs: a resource read once is only a refresher
+   later, and modules are done in order. Articles and docs are timed at 200 words a minute; Academy courses at the
+   Academy's stated time, shown apart as *if you haven't done this course*. The sections and times are generated
+   from `<workshop>/guide/reading-plan.yaml` by `tools/check_reading.py`, which also checks that every task
+   statement a module practises has its primary and secondary resources read by then.
+7. **Extension tracks.** S2 (Claude Code builds it), S4 (a productivity tool that speeds up this build), S5 (CI/CD with Claude Code).
+8. **Wrap-up.** A definition-of-done checklist plus exam-format practice: the workshop's practice set in the [CCAR-F Exam Simulator](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html) (every question its modules practise) and a short set of scenario MCQs with distractors, including "where does this rule belong?" questions.
 
 **Shared conventions:**
 

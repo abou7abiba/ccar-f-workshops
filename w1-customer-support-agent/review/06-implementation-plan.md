@@ -17,6 +17,29 @@ line added under each item in `01-action-plan.md` (the P3 rows have a status col
 | D7 | P2-5: failure lab | An optional page after M5 with 4 broken variants shipped as small patch files the learner applies and diagnoses | me (no preference stated in the review) |
 | D8 | P0-1: where the simulator links open, and what the guides show | **GitHub Pages** for the public repo `abou7abiba/ccar-f-workshops` (Settings → Pages → branch `main`, folder `/docs`), so links work from GitHub; the cloned copy works offline too (`tools/practice.py` and the simulator's "Workshop sets" picker). Each module's "Practise now" shows **one link to the module's set only**; question IDs aren't listed in the guides, so the set isn't predictable | you, 2026-12-05 |
 
+| D9 | CR-1: how reading time is counted | Articles and docs at 200 words a minute; **Academy courses at the Academy's stated time** | you, 2026-12-06 |
+| D10 | CR-1: courses in the modules | Shown as *if you haven't done this course*, outside the module time | you, 2026-12-06 |
+| D11 | CR-1: keeping it in step | A reading-plan file per workshop and `tools/check_reading.py` (also in CI), with course times per D9 | you, 2026-12-06 |
+| D12 | CR-1: R3 in M6 | Kept, for its "Verification skills" lesson | you, 2026-12-06 |
+| D13 | CR-1: W2 and W3 | Same model; the Drive plan and series README updated | you, 2026-12-06 |
+| D14 | CR-1: new Academy courses | R18 Tool use with the Messages API, R19 Introduction to evals, R20 Claude Platform 101 added to Tier 1; R2–R5 keep their Skilljar links | you, 2026-12-06 |
+| D15 | CR-1: progress tracker | Tracker v2 covers the workshops and the workshop → scenario → domain, exercise → scenario → domain and workshop → exercise mappings; built from the reading plan, in `docs/` and in your Drive folder | you, 2026-12-06 |
+
+## Change request CR-1: reading as you go (2026-12-06)
+
+Asked after the action plan was applied: no pre-read, each module reads what it needs (a resource read once is
+only a refresher later), module times that include the reading, modules done in order, and the same model for
+W2 and W3. The proposal, the third validation of the resources (gaps G1–G12), the reading plan and the final
+times are in [07-just-in-time-reading.md](07-just-in-time-reading.md). What changed:
+
+| Where | Change |
+|---|---|
+| `guide/reading-plan.yaml`, `tools/check_reading.py` | New. The plan lists each module's reading; the tool generates every "📚 Learn first", the header times, the README's reading index and time table, and checks coverage against `preparation-resources.md` §6 |
+| Guides M0–M7, failure lab, wrap-up | Generated Learn first sections; times = reading + build; M5 adds task statement 1.6; every "Practise now" also gives the offline routes |
+| W1 README | **Prepare** checklist instead of a pre-read; "do the modules in order"; reading index; time table |
+| `docs/` | R18–R20 in the Preparation Resources; series template item 6 "Reading as you go"; progress tracker v2 (`tools/tracker/`) |
+| CI (`w1-ci.yml`) | Runs `check_reading.py` and `build_tracker.py --check`; also triggers on `tools/` and `docs/` |
+
 ## How the work is done
 
 1. All changes are made in the reference (`solution` end state) first, with the tests the review supplies.

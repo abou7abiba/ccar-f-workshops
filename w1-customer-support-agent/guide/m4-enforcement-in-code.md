@@ -1,6 +1,6 @@
 # M4 — Enforcement in code: the identity gate, the $500 hook, and normalized output
 
-| ⏱ 25 min core · 40 min full | Exercise 1 · step 4 | Task statements **1.4**, **1.5** | Scenario **S1** | Domain **D1** (27%) |
+| ⏱ 32 min core · 57 min full (📚 10 min reading) | Exercise 1 · step 4 | Task statements **1.4**, **1.5** | Scenario **S1** | Domain **D1** (27%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -29,14 +29,22 @@ model what to do instead. The tools also keep a provided backstop, `_money_backs
 actually moves, so the rule still holds if some loop, script or test calls a tool without the hook:
 defense in depth.
 
-### 📚 Learn first (≈ 5 min)
+### 📚 Learn first (10 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R12 · Agent SDK hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | "Outputs": `permissionDecision: "deny"` for PreToolUse, and what a PostToolUse hook can return | The exact hook shapes |
-| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 1.4 and 1.5, plus sample question 1 | Why a prompt instruction isn't enough when compliance must be guaranteed |
-| [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action) *(if you haven't done this course)* | The lessons on hooks | Hooks in Claude Code itself: same events, same idea |
-| [Practice resource P4 · Anti-patterns catalog](https://github.com/ahmdhsn-dev/ccaf-study-guide) *(optional)* | "Prompt-only enforcement" | The trap the exam sets around this topic |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 1.4, 1.5 and sample question 1 | Why a prompt instruction isn't enough when compliance must be guaranteed | First read | 3 |
+| [R12 · Agent SDK docs](https://code.claude.com/docs/en/agent-sdk/hooks) | Hooks: How hooks work; Matchers; Callback functions (inputs and outputs) | The exact hook shapes | First read | 7 |
+
+**Courses, if you haven't done them** (+7 min at the Academy's times; not part of the module time):
+
+- [R3 · Claude Code in Action](https://anthropic.skilljar.com/claude-code-in-action): “Hooks”. Hooks in Claude Code itself: same events, same idea. 7 min
+
+**⏩ Extended** (full path, +10 min):
+
+- [P4 · Anti-patterns catalog (practice resource)](https://github.com/ahmdhsn-dev/ccaf-study-guide): Prompt-only enforcement. The trap the exam sets around this topic. 10 min
 
 ### 🧰 Files
 
@@ -221,7 +229,7 @@ required parameter the model fills in itself is still the model's say-so.
   both checked before either one runs, both can pass. The raw loop checks and runs one call at a time,
   and the backstop in the tool catches it either way. That's why the backstop exists.
 
-**Practise now**: ▶ [Open the M4 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m4)
+**Practise now**: ▶ [Open the M4 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m4) · offline: `uv run --no-project python ..\tools\practice.py w1-m4`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m4) and pick **W1-M4** under Workshop sets
 
 ### 🆘 Troubleshooting
 

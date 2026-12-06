@@ -11,6 +11,9 @@ questions were sent to the author, so assumptions are listed in [01-action-plan.
 > [01-action-plan.md](01-action-plan.md) starts with its status and how it was addressed; the decisions,
 > the method and the verification results are in [06-implementation-plan.md](06-implementation-plan.md).
 > The repro script now reports 0 gaps on `solution`. The findings below describe the state *before* the fixes.
+>
+> **Change request CR-1 (2026-12-06):** reading as you go (no pre-read), three Academy courses added to the core,
+> and the progress tracker extended to the workshops. See [07-just-in-time-reading.md](07-just-in-time-reading.md).
 
 ---
 

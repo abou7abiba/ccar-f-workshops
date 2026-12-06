@@ -1,6 +1,6 @@
 # M2 — Tools and structured errors
 
-| ⏱ 35 min core · 60 min full | Exercise 1 · steps **1** and **3** | Task statements **2.1**, **2.2**, **1.4**, **5.1** | Scenario **S1** | Domains **D2** (18%), D1, D5 |
+| ⏱ 45 min core · 73 min full (📚 13 min reading) | Exercise 1 · steps **1** and **3** | Task statements **2.1**, **2.2**, **1.4**, **5.1** | Scenario **S1** | Domains **D2** (18%), D1, D5 |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -26,12 +26,26 @@ one lets it retry once. Telling a timeout apart from "no such customer" matters 
 failure, the second is a valid answer. And if breaking a rule costs money, the rule goes in code: a
 tool that refunds the same missed promo three times because the model asked three times is a bug.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (13 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R9 · Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | "Namespacing", "Returning meaningful context" and "Prompt-engineering your tool descriptions" | Descriptions and trimmed output |
-| [R14 · MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | "Error handling" (`isError`) | How tool errors reach the model |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 2.1, 2.2 and sample question 2 | What the exam asks about tool design and errors | First read | 3 |
+| [R9 · Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | Choosing the right tools; Namespacing; Returning meaningful context; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions | Descriptions, boundaries and trimmed output | First read | 6 |
+| [R14 · MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Tools: Error handling (isError) | How tool errors reach the model | First read | 1 |
+| [R13 · Claude API docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) | Implement tool use: Specifying client tools; Best practices for tool definitions | What makes a tool definition good | First read | 3 |
+
+**Courses, if you haven't done them** (+39 min at the Academy's times; not part of the module time):
+
+- [R4 · Introduction to Model Context Protocol](https://anthropic.skilljar.com/introduction-to-model-context-protocol): “Introducing MCP”, “Defining tools with MCP”. What an MCP tool is. 12 min
+- [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api): “Tool functions”, “Tool schemas”. Writing a tool and its schema. 17 min
+- [R18 · Tool use with the Messages API](https://academy.claude.com/courses/tool-use-with-the-messages-api): “Creating tools that Claude picks”. Fixing tool misrouting. 10 min
+
+**⏩ Extended** (full path, +3 min):
+
+- [R8 · How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system): Production reliability and engineering challenges. Errors as context for the next step (5.3). 3 min
 
 ### 🧰 Files
 
@@ -176,7 +190,7 @@ timeout as "no results"; giving an agent many overlapping tools.
   in [R8 · How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
   (the parts on errors compounding and how the agents recover).
 
-**Practise now**: ▶ [Open the M2 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m2)
+**Practise now**: ▶ [Open the M2 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m2) · offline: `uv run --no-project python ..\tools\practice.py w1-m2`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m2) and pick **W1-M2** under Workshop sets
 
 ### 🆘 Troubleshooting
 

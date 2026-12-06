@@ -1,6 +1,6 @@
 # M5 — Judgment and context: escalation, multi-issue requests, case facts
 
-| ⏱ 20 min core · 45 min full | Exercise 1 · step **5** | Task statements **1.4**, **4.1**, **4.2**, **5.1**, **5.2** | Scenario **S1** | Domains **D4** (20%), **D5** (15%) |
+| ⏱ 37 min core · 62 min full (📚 20 min reading) | Exercise 1 · step **5** | Task statements **1.4**, **1.6**, **4.1**, **4.2**, **5.1**, **5.2** | Scenario **S1** | Domains **D4** (20%), **D5** (15%) |
 |---|---|---|---|---|
 
 ### 🎯 Objective
@@ -26,14 +26,22 @@ Examples teach a *pattern*. If they copy the test cases, a green eval only prove
 the examples. That's why your examples must be different from the golden cases, and why 8 `holdout`
 cases wait until the end of this module.
 
-### 📚 Learn first (≈ 3 min)
+### 📚 Learn first (20 min)
 
-| Resource | Read this part | Why |
-|---|---|---|
-| [R13 · Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | "Use examples effectively" | Few-shot for ambiguous cases |
-| [R10 · Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Context as a finite resource; keeping the right information in view | The case-facts block |
-| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statement 5.2, and **sample question 3** | Escalation and ambiguity, in the exam's own words |
-| [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api) *(if you haven't done this course)* | The prompt engineering lessons on providing examples | Task statement 4.2, step by step |
+Read these before the steps. Articles and docs are timed at 200 words a minute; a refresher is a quick skim of something an earlier module read.
+
+| Resource | Read this part | Why | | Min |
+|---|---|---|---|---|
+| [R1 · Exam Guide](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716) | Task statements 1.6, 4.1, 4.2, 5.1, 5.2 and sample question 3 | Escalation, examples and context, in the exam's own words | First read | 6 |
+| [R13 · Claude API docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | Prompting best practices: Be clear and direct; Use examples effectively; Structure prompts with XML tags; Long context prompting | Criteria, few-shot and where facts go | First read | 3 |
+| [R10 · Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | The anatomy of effective context; Context engineering for long-horizon tasks | The case-facts block | First read | 9 |
+| [R7 · Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | Workflows: prompt chaining; routing; parallelization | Splitting a message with several issues (1.6) | First read | 2 |
+
+**Courses, if you haven't done them** (+70 min at the Academy's times; not part of the module time):
+
+- [R2 · Building with the Claude API](https://anthropic.skilljar.com/claude-with-the-anthropic-api): “Being clear and direct”, “Being specific”, “Structure with XML tags”, “Providing examples”. Prompting with criteria and examples. 33 min
+- [R19 · Introduction to evals](https://academy.claude.com/courses/introduction-to-evals): “Build a minimum viable eval”, “Iterate the prompt before you upgrade the model”. How to use the golden evals while you iterate. 30 min
+- [R20 · Claude Platform 101](https://academy.claude.com/courses/claude-platform-101): “Context management”. Keeping the right facts in view. 7 min
 
 ### 🧰 Files
 
@@ -170,7 +178,7 @@ than information in the middle ("lost in the middle"). The case facts go at the 
 turn**: the most recent position, not buried mid-history. Older blocks stay in the history, so the
 prompt says that only the latest one counts (the raw loop also strips the old ones before each call).
 
-**Practise now**: ▶ [Open the M5 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m5)
+**Practise now**: ▶ [Open the M5 practice set (8 questions)](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=w1-m5) · offline: `uv run --no-project python ..\tools\practice.py w1-m5`, or open your [local copy](../../docs/CCAR-F_Exam_Simulator.html#set=w1-m5) and pick **W1-M5** under Workshop sets
 
 ### 🆘 Troubleshooting
 
