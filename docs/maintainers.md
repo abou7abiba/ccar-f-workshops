@@ -123,12 +123,24 @@ published with the page. To add a set for a new module, add it to `sets.json`, r
 
 ## Publishing
 
-- **GitHub Pages** serves `docs/`: Settings → Pages → *Deploy from a branch* → `main`, folder
-  `/docs`. `docs/.nojekyll` makes Pages serve the files as they are (Markdown isn't rendered, so the site
-  links Markdown docs on GitHub). The site's start page is `docs/index.html`
-  (https://abou7abiba.github.io/ccar-f-workshops/), built by `tools/site/build_index.py` from the reading
-  plans and the simulator's sets; CI runs it with `--check`. The guides link
-  `https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=…`.
+- **GitHub Pages** (https://abou7abiba.github.io/ccar-f-workshops/) is built by
+  `.github/workflows/pages.yml` on every push to `main` that touches the docs, a README, the guides or
+  `tools/site/`; Settings → Pages → Source is **GitHub Actions**. The workflow runs
+  `tools/site/build_site.py`, which renders the root README, each workshop's README and `guide/*.md`, and the
+  Markdown docs in `docs/` as pages (a link to code goes to the file on GitHub), copies `docs/` (start page,
+  simulator, tracker) next to them, and fails on a broken link or `#anchor`. The Markdown stays the only
+  source: don't commit `_site/`. Try it locally:
+
+  ```bash
+  uv run tools/site/build_site.py
+  uv run --no-project python -m http.server -d _site 8000    # then open http://127.0.0.1:8000
+  ```
+
+- The start page is `docs/index.html`, built by `tools/site/build_index.py` from the reading plans and the
+  simulator's sets (CI runs it with `--check`). In the repo it links the guides on GitHub; the site build
+  points those links at the rendered pages. The guides link the simulator as
+  `https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=…`, which the site build
+  makes relative.
 - Keep `.env` out of every commit (it's in `.gitignore`); credentials live only in local `.env` files
   and in repository secrets.
 - When students copy the repository with "Use this template", they must tick **Include all branches**.
