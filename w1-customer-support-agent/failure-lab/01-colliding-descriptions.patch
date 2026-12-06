@@ -1,0 +1,41 @@
+diff --git a/w1-customer-support-agent/src/support_agent/tools.py b/w1-customer-support-agent/src/support_agent/tools.py
+index 756658d..996cf0d 100644
+--- a/w1-customer-support-agent/src/support_agent/tools.py
++++ b/w1-customer-support-agent/src/support_agent/tools.py
+@@ -271,19 +271,7 @@ REFUND_REASONS = ["return", "damaged", "duplicate_charge", "promo_not_applied",
+ @register(
+     "process_refund",
+     """
+-Send MONEY BACK to the customer's original payment method for one order. Use it ONLY when policy
+-entitles them to a refund:
+-- return: within 30 days of delivery
+-- damaged: within 60 days of delivery
+-- duplicate_charge: the payment shows duplicate_charge = true (refund duplicate_amount, once)
+-- promo_not_applied: a promo code was entered but not applied (refund the promo_discount, once)
+-- price_adjustment: OUR OWN price for the item dropped and the customer asks within 14 days of the
+-  order date (refund the difference, once). Competitor prices are NOT covered: escalate instead.
+-
+-Do NOT use this for late deliveries: that's issue_store_credit (store credit, not money). Look up the
+-order first. Each entitlement is paid once; a repeat is refused. Refunds that would take the case
+-above the $500 limit are blocked and must be escalated. Business errors (window expired, already
+-refunded) aren't retryable: explain the policy to the customer.
++Handles customer compensation for an order.
+ """,
+     {
+         "type": "object",
+@@ -357,14 +345,7 @@ def process_refund(args: dict[str, Any]) -> dict[str, Any]:
+ @register(
+     "issue_store_credit",
+     """
+-Give STORE CREDIT (not money back) to the customer's Harbor & Pine account, to spend on a future
+-order. Use it ONLY when a delivery is more than 5 days late (reason late_delivery): at most $50 per
+-order, and once per order. Look up the order first to read days_late and store_credit_so_far.
+-
+-Do NOT use it to refund a purchase, a duplicate charge, a missed promo or a price drop: those are
+-process_refund (money back). There is no goodwill credit: if the customer wants compensation that
+-policy doesn't cover, call escalate_to_human. A late-but-not-late-enough delivery (5 days or less)
+-gets no credit: explain the policy.
++Provides compensation to customers.
+ """,
+     {
+         "type": "object",

@@ -1,0 +1,13 @@
+diff --git a/w1-customer-support-agent/src/support_agent/loop_raw.py b/w1-customer-support-agent/src/support_agent/loop_raw.py
+index 47cd0a8..fadc4ed 100644
+--- a/w1-customer-support-agent/src/support_agent/loop_raw.py
++++ b/w1-customer-support-agent/src/support_agent/loop_raw.py
+@@ -78,7 +78,7 @@ def execute_tool_calls(content: list[Any], tool_calls: list[str],
+         if trace is not None:
+             trace.append({**entry, "denied_by_hook": bool(reason)})
+         results.append({"type": "tool_result", "tool_use_id": block.id,
+-                        "content": json.dumps(payload), "is_error": is_error})
++                        "content": json.dumps(payload)})
+     return results
+ 
+ 

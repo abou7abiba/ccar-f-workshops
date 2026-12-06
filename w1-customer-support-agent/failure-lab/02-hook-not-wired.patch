@@ -1,0 +1,12 @@
+diff --git a/w1-customer-support-agent/src/support_agent/agent.py b/w1-customer-support-agent/src/support_agent/agent.py
+index fc3a7b9..a063fd5 100644
+--- a/w1-customer-support-agent/src/support_agent/agent.py
++++ b/w1-customer-support-agent/src/support_agent/agent.py
+@@ -30,7 +30,6 @@ def build_options(model: str | None = None, cfg: ModelConfig | None = None) -> C
+         mcp_servers={SERVER_NAME: build_server()},
+         allowed_tools=[f"mcp__{SERVER_NAME}__*"],   # pre-approve only our support tools
+         tools=[],                                    # remove Claude Code's built-ins (Bash, Read, Edit...)
+-        hooks=HOOKS,                                 # POL-3/POL-4 enforcement and the audit log (M4)
+         setting_sources=[],                          # don't load the developer's CLAUDE.md or settings
+         max_turns=12,
+     )
