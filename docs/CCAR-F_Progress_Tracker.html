@@ -160,18 +160,18 @@
     </div>
     <div class="panel">
       <h3>Domain × Scenario coverage</h3>
-      <p class="ph">Share of each scenario's study items that cover that domain and are completed. Dashed cells mean the domain isn't primary for that scenario.</p>
+      <p class="ph">Share of each scenario's study items that cover that domain and are completed. Study items are resources, practice sets, exercises and the workshop modules that practise the scenario (a module counts only for the domains of its task statements). Dashed cells mean the domain isn't primary for that scenario. The Domain column is task statements learned.</p>
       <div id="heat"></div>
       <div class="legend"><span><span class="sw" style="background:var(--heat0)"></span>0%</span><span><span class="sw" style="background:color-mix(in srgb,var(--heat) 50%,var(--heat0))"></span>50%</span><span><span class="sw" style="background:var(--heat)"></span>100%</span><span>— = no study items in that cell</span></div>
     </div>
     <div class="panel">
       <h3>Domains</h3>
-      <p class="ph"><b>Learned</b> = all primary resources for the task statement are done. <b>Drilled</b> = learned, and its Exam Guide exercise is built or a workshop module that practises it is done.</p>
+      <p class="ph"><b>Learned</b> = all primary resources for the task statement are done. <b>Drilled</b> = learned, and its Exam Guide exercise is built or a workshop module that practises it as primary is done. <b>Practised</b> = a finished workshop module practises it (primary, or R = reinforced), whether or not its resources are ticked. 🟢 drilled · 🟡 learned · 🔵 practised only · ⚪ not yet.</p>
       <div id="domains"></div>
     </div>
     <div class="panel">
       <h3>Scenarios</h3>
-      <p class="ph">Must-read resources + practice sets + hands-on exercise for each scenario, and the workshop modules that build it.</p>
+      <p class="ph">Must-read resources + practice sets + hands-on exercise for each scenario, plus the workshop modules that practise it.</p>
       <div id="scenarios"></div>
     </div>
     <div class="panel">
@@ -336,13 +336,22 @@ WORKSHOPS.forEach(w => {
   mods.forEach(m => WS_MODS.push(Object.assign({ws:w.id}, m)));
   const dom = Object.assign({}, w.dom || {});
   mods.forEach(m => {
-    m.P.forEach(n => { const t = TS.find(x => x.n === n); if (t) dom[t.d] = "P"; });
-    m.R.forEach(n => { const t = TS.find(x => x.n === n); if (t && !dom[t.d]) dom[t.d] = "S"; });
+    m.dom = modDomains(m);
+    Object.entries(m.dom).forEach(([d, v]) => { if (v === "P" || !dom[d]) dom[d] = v; });
+    // A module counts as a study item of the scenario it practises, for the domains of its task statements only.
+    const s = SCENARIOS.find(x => x.id === m.s);
+    if (s && !m.opt && Object.keys(m.dom).length && !s.items.includes(m.id)) s.items.push(m.id);
   });
   RESOURCES.push({id:w.id, g:"workshops", title:w.title, type: w.planned ? "Developer workshop · planned" : "Developer workshop",
     planned: !!w.planned, h:0, url:w.url, dom, why:w.why,
-    pages: w.planned ? undefined : mods.map(m => ({id:m.id, t:(m.n ? m.n + " " : "") + m.t, url:m.url, h:m.h, opt:!!m.opt, sub:modSub(m)}))});
+    pages: w.planned ? undefined : mods.map(m => ({id:m.id, t:(m.n ? m.n + " " : "") + m.t, url:m.url, h:m.h, opt:!!m.opt, dom:m.dom, sub:modSub(m)}))});
 });
+function modDomains(m){
+  const d = {};
+  m.P.forEach(n => { const t = TS.find(x => x.n === n); if (t) d[t.d] = "P"; });
+  m.R.forEach(n => { const t = TS.find(x => x.n === n); if (t && !d[t.d]) d[t.d] = "S"; });
+  return d;
+}
 function modSub(m){
   const ts = m.P.map(n => "<b>" + n + "</b>").concat(m.R).join(", ");
   const bits = [];
@@ -368,7 +377,10 @@ function isDone(ref){
 }
 function resHours(r){ return r.pages ? req(r).reduce((a,p)=>a+p.h,0) : r.h; }
 function resDoneHours(r){ return r.pages ? req(r).filter(p=>state.checked[p.id]).reduce((a,p)=>a+p.h,0) : (isDone(r.id)?r.h:0); }
-function refDomains(ref){ const r = PAGE[ref] ? RES[PAGE[ref].parent] : RES[ref]; return r ? r.dom : {}; }
+function refDomains(ref){
+  if (PAGE[ref] && PAGE[ref].dom) return PAGE[ref].dom;   // a workshop module: the domains of the task statements it practises
+  const r = PAGE[ref] ? RES[PAGE[ref].parent] : RES[ref]; return r ? r.dom : {};
+}
 function refLabel(ref){
   if (PAGE[ref]) { const p = PAGE[ref]; return p.parent + " · " + p.t.split(":")[0]; }
   return ref + " · " + (RES[ref] ? RES[ref].title : "");
@@ -434,7 +446,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&l
 
 /* ---------------- RENDER: dashboard ---------------- */
 function tsLearned(t){ return t.p.every(isDone); }
-function tsModules(t, kind){ return WS_MODS.filter(m => m[kind || "P"].includes(t.n)); }
+function tsModules(t, kind){ return WS_MODS.filter(m => kind === "any" ? m.P.concat(m.R).includes(t.n) : m[kind || "P"].includes(t.n)); }
+function tsPractisedAny(t){ return tsModules(t, "any").some(m => state.checked[m.id]); }
 function tsPractised(t){ return tsModules(t).some(m => state.checked[m.id]); }
 function tsDrilled(t){ return tsLearned(t) && (t.x.every(isDone) || tsPractised(t)); }
 
@@ -446,7 +459,7 @@ function renderDashboard(){
   set("k-hours-hint", `${fmtH(Math.max(totH-dnH,0))} h remaining · ${state.showOpt?"incl.":"excl."} optional`);
   const learned = TS.filter(tsLearned).length, drilled = TS.filter(tsDrilled).length;
   set("k-ts", `${learned} / ${TS.length}`); bar("k-ts-bar", pct(learned,TS.length));
-  set("k-ts-hint", `Learned ${learned} · drilled ${drilled}`);
+  set("k-ts-hint", `Learned ${learned} · drilled ${drilled} · practised ${TS.filter(tsPractisedAny).length}`);
   let ready = 0;
   DOMAINS.forEach(d => { const ts = TS.filter(t=>t.d===d.id); ready += d.w * ts.filter(tsLearned).length / ts.length; });
   set("k-ready", Math.round(ready) + "%"); bar("k-ready-bar", Math.round(ready));
@@ -481,19 +494,20 @@ function renderDashboard(){
 
   // Domains
   document.getElementById("domains").innerHTML = DOMAINS.map(d => {
-    const ts = TS.filter(t=>t.d===d.id), l = ts.filter(tsLearned).length, x = ts.filter(tsDrilled).length;
+    const ts = TS.filter(t=>t.d===d.id), l = ts.filter(tsLearned).length, x = ts.filter(tsDrilled).length, pr = ts.filter(tsPractisedAny).length;
     const list = ts.map(t => {
-      const st = tsDrilled(t) ? "🟢" : tsLearned(t) ? "🟡" : "⚪";
+      const st = tsDrilled(t) ? "🟢" : tsLearned(t) ? "🟡" : tsPractisedAny(t) ? "🔵" : "⚪";
       const need = t.p.filter(r=>!isDone(r)), drilled = tsDrilled(t);
       const needX = tsLearned(t) && !drilled ? t.x.filter(r=>!isDone(r)).concat(tsModules(t).map(m => m.id)) : [];
-      const mods = tsModules(t).map(m => m.ws + " " + m.n).join(", ");
+      const mods = tsModules(t, "any").map(m => `${state.checked[m.id] ? "✓" : ""}${m.ws} ${m.n}${m.P.includes(t.n) ? "" : " (R)"}`).join(", ");
       const needHtml = (need.length ? "Needs: " + need.map(refBtn).join(", ") : needX.length ? "Drill: " + needX.map(refBtn).join(" or ") : "Done")
         + (mods ? ` · <span title="Workshop modules that practise this task statement">🛠 ${mods}</span>` : "");
-      return `<div class="ts"><span class="st" title="${tsDrilled(t)?"Drilled":tsLearned(t)?"Learned":"Not yet"}">${st}</span><span class="num">${t.n}</span><span>${esc(t.t)}${t.w?' <span class="warnflag" title="Thin official coverage — rely on the Exam Guide and practice">⚠️</span>':""}<br><span class="need">${needHtml}</span></span></div>`;
+      return `<div class="ts"><span class="st" title="${tsDrilled(t)?"Drilled":tsLearned(t)?"Learned":tsPractisedAny(t)?"Practised in a workshop, resources not read yet":"Not yet"}">${st}</span><span class="num">${t.n}</span><span>${esc(t.t)}${t.w?' <span class="warnflag" title="Thin official coverage — rely on the Exam Guide and practice">⚠️</span>':""}<br><span class="need">${needHtml}</span></span></div>`;
     }).join("");
     return `<div class="drow"><div class="dtop"><span class="dname">${d.id} ${d.name} <span class="dw">${d.w}%</span></span><span class="dnum">${pct(l,ts.length)}%</span></div>
       <div class="bars2"><span>Learned</span><div class="bar"><i style="width:${pct(l,ts.length)}%"></i></div><span>${l}/${ts.length}</span>
-      <span>Drilled</span><div class="bar drill"><i style="width:${pct(x,ts.length)}%"></i></div><span>${x}/${ts.length}</span></div>
+      <span>Drilled</span><div class="bar drill"><i style="width:${pct(x,ts.length)}%"></i></div><span>${x}/${ts.length}</span>
+      <span>Practised</span><div class="bar"><i style="width:${pct(pr,ts.length)}%;background:var(--hands)"></i></div><span>${pr}/${ts.length}</span></div>
       <details><summary>Task statements</summary>${list}</details></div>`;
   }).join("");
 
@@ -507,11 +521,9 @@ function renderDashboard(){
   }).join("");
 }
 function scenarioWs(s){
-  const mods = WS_MODS.filter(m => m.s === s.id);
   const ws = WORKSHOPS.filter(w => w.scenario === s.id || (w.tracks || []).includes(s.id));
-  if (!mods.length && !ws.length) return "";
-  return `<div style="margin-top:6px"><b>Workshops:</b> ` + ws.map(w => `${w.id}${w.scenario === s.id ? " (main)" : " (track)"}${w.planned ? " · planned" : ""}`).join(", ")
-    + (mods.length ? "<br>" + mods.map(m => `${state.checked[m.id] ? "✅" : "⬜"} ${refBtn(m.id)}`).join("<br>") : "") + `</div>`;
+  if (!ws.length) return "";
+  return `<div style="margin-top:6px"><b>Workshops:</b> ` + ws.map(w => `${w.id}${w.scenario === s.id ? " (main)" : " (track)"}${w.planned ? " · planned" : ""}`).join(", ") + `</div>`;
 }
 function pill(txt, cls, title){ return `<span class="pill ${cls||""}"${title ? ` title="${esc(title)}"` : ""}>${txt}</span>`; }
 function scenName(id){ const s = SCENARIOS.find(x => x.id === id); return s ? s.name : id; }

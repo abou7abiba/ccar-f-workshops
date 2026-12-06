@@ -217,3 +217,10 @@ domains; exercise → scenarios → domains and where it's built; each W1 module
 statements, domains), Exercise 1 ticking itself when M2–M5 are done, and a task statement counting as
 *drilled* when a module that practises it is done. The R11–R13 page lists gained the new docs pages, and the
 R13 prompting link was fixed. CI checks that the tracker is in step with the reading plan.
+
+**Fix (2026-12-06, after your check):** ticking W1 moved only D1, D2 and D5 in the Domain × Scenario grid,
+because workshop modules weren't study items of any scenario (only Exercise 1, which ticks itself, was). Now
+each module counts in the scenario it practises (M2–M5 → S1, M1 → S2, M6 → S4, M7 → S5), for the domains of
+its task statements only, and the Domains panel has a third bar, **Practised** (a finished module practises
+the task statement, as primary or reinforced), next to Learned and Drilled. With W1 alone done, D3 shows
+11% in S2, 13% in S4 and 17% in S5; S1 × D3 stays empty because S1 doesn't test D3.
