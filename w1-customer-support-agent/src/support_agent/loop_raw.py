@@ -77,9 +77,8 @@ def execute_tool_calls(content: list[Any], tool_calls: list[str],
         entry = audit_tool_result(block.name, block.input, payload, is_error)   # same audit as PostToolUse
         if trace is not None:
             trace.append({**entry, "denied_by_hook": bool(reason)})
-        # TODO(M3): append a tool_result block for this tool_use: type "tool_result", the SAME
-        #   tool_use_id as the block, content = the payload as a JSON string, and is_error.
-        #   (R13 → "Implement tool use")
+        results.append({"type": "tool_result", "tool_use_id": block.id,
+                        "content": json.dumps(payload), "is_error": is_error})
     return results
 
 
@@ -101,17 +100,23 @@ def run_conversation(user_text: str, *, client: Any = None, model: str | None = 
         response = client.messages.create(model=model, max_tokens=2000, system=SYSTEM_PROMPT,
                                           tools=anthropic_tools(), messages=messages, **kwargs)
         messages.append({"role": "assistant", "content": response.content})
-        # TODO(M3): decide what happens next from response.stop_reason:
-        #   "tool_use"     → execute_tool_calls(response.content, tool_calls, trace), append ONE user
-        #                    message holding all the tool_result blocks. If that added a denial to
-        #                    state.current().denials, set tool_choice = FORCE_HANDOFF for the next
-        #                    request (2.3: force the handoff); otherwise None. Loop again.
-        #   "pause_turn"   → loop again (the history already holds the paused turn)
-        #   "end_turn" / "stop_sequence" → return TurnResult(_text_of(response.content), tool_calls,
-        #                    response.stop_reason, messages, trace)
-        #   "max_tokens"   → return the text + " [reply cut off: max_tokens]"
-        #   "refusal"      → return TurnResult(REFUSAL_REPLY, ...): don't loop
-        #   anything else  → raise RuntimeError
-        raise NotImplementedError("TODO(M3): handle response.stop_reason")
+
+        if response.stop_reason == "tool_use":
+            denials_before = len(state.current().denials)
+            messages.append({"role": "user", "content": execute_tool_calls(response.content, tool_calls, trace)})
+            # A blocked money action → force the handoff on the next request; otherwise let the model choose.
+            tool_choice = FORCE_HANDOFF if len(state.current().denials) > denials_before else None
+            continue
+        if response.stop_reason == "pause_turn":
+            tool_choice = None
+            continue                        # send the paused turn back as is; the API resumes it
+        if response.stop_reason in ("end_turn", "stop_sequence"):
+            return TurnResult(_text_of(response.content), tool_calls, response.stop_reason, messages, trace)
+        if response.stop_reason == "max_tokens":
+            return TurnResult(_text_of(response.content) + " [reply cut off: max_tokens]",
+                              tool_calls, response.stop_reason, messages, trace)
+        if response.stop_reason == "refusal":
+            return TurnResult(REFUSAL_REPLY, tool_calls, response.stop_reason, messages, trace)
+        raise RuntimeError(f"Unexpected stop_reason: {response.stop_reason}")
 
     raise RuntimeError(f"Safety limit of {SAFETY_LIMIT} model calls reached. Check for a tool error loop.")

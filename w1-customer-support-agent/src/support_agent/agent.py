@@ -20,20 +20,19 @@ from .sdk_server import SERVER_NAME, build_server
 
 
 def build_options(model: str | None = None, cfg: ModelConfig | None = None) -> ClaudeAgentOptions:
-    """TODO(M3): configure the agent. Add to ClaudeAgentOptions (R12 → Agent SDK overview, custom tools):
-      - mcp_servers: {SERVER_NAME: build_server()}
-      - allowed_tools: pre-approve only the support tools (one wildcard, mcp__<server>__*)
-      - tools: remove Claude Code's built-in tools (Bash, Read, Edit...)
-      - hooks: HOOKS (wired now, implemented in M4)
-      - setting_sources: load none, so your own CLAUDE.md and settings don't leak into the agent
-      - max_turns: a safety cap, e.g. 12
-    The endpoint settings from .env (env=sdk_env(cfg)) are already passed for you.
-    """
+    """The agent's configuration. There's no tool_choice option here: after a hook denial, the deny
+    reason itself redirects the model to escalate_to_human (in M3a's raw loop you force it with tool_choice)."""
     cfg = cfg or load_config()                       # endpoint, credential and model from .env
     return ClaudeAgentOptions(
         system_prompt=SYSTEM_PROMPT,
         model=model or cfg.model,
         env=sdk_env(cfg),                            # base URL + credential for the Claude Code runtime
+        mcp_servers={SERVER_NAME: build_server()},
+        allowed_tools=[f"mcp__{SERVER_NAME}__*"],   # pre-approve only our support tools
+        tools=[],                                    # remove Claude Code's built-ins (Bash, Read, Edit...)
+        hooks=HOOKS,                                 # POL-3/POL-4 enforcement and the audit log (M4)
+        setting_sources=[],                          # don't load the developer's CLAUDE.md or settings
+        max_turns=12,
     )
 
 
