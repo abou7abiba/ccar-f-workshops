@@ -27,6 +27,8 @@ jobs:
         run: uv run python ../tools/tracker/build_tracker.py --check
       - name: Site start page is in step
         run: uv run python ../tools/site/build_index.py --check
+      - name: The website builds and every link and anchor in it resolves
+        run: uv run --no-project ../tools/site/build_site.py --out ../_site
       - name: Unit tests (no API key needed)
         run: uv run pytest -q
 

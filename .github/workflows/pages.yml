@@ -1,0 +1,37 @@
+name: site · build and deploy GitHub Pages
+# Renders the workshop guides and Markdown docs as web pages, adds docs/ (start page, simulator, tracker),
+# and deploys the result. Settings → Pages → Source must be "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "README.md", "w*-*/README.md", "w*-*/guide/**", "tools/site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the site (fails on a broken link or anchor)
+        run: uv run tools/site/build_site.py --out _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
