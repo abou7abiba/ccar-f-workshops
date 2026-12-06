@@ -25,6 +25,8 @@ jobs:
         run: uv run python ../tools/check_reading.py w1
       - name: Progress tracker is in step with the reading plan
         run: uv run python ../tools/tracker/build_tracker.py --check
+      - name: Site start page is in step
+        run: uv run python ../tools/site/build_index.py --check
       - name: Unit tests (no API key needed)
         run: uv run pytest -q
 

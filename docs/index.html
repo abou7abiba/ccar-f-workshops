@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F hands-on workshops</title>
+<meta name="description" content="Self-paced developer workshops for the Claude Certified Architect – Foundations exam, with an exam simulator and a progress tracker.">
+<style>
+  :root{--bg:#f6f5f1;--panel:#fff;--ink:#1d1d1b;--muted:#6b6a65;--line:#e4e2db;--soft:#efede6;--accent:#b45309;--link:#1d4ed8;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1f1f1d;--ink:#ecebe6;--muted:#a3a29b;--line:#33322e;--soft:#2a2a27;--accent:#fbbf24;--link:#60a5fa}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  main,header,footer{max-width:1100px;margin:0 auto;padding:0 24px}
+  header{padding-top:36px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:18px;margin:30px 0 10px} h3{font-size:17px;margin:0}
+  .lead{color:var(--muted);margin:0 0 4px;max-width:820px}
+  a{color:var(--link)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+  .card.tool{display:flex;flex-direction:column;gap:6px} .card.tool a.big{font-weight:650;font-size:16px}
+  .planned-card{opacity:.72}
+  .wtop{display:flex;align-items:center;gap:10px}
+  .wid{border:1.5px solid var(--accent);color:var(--accent);border-radius:6px;padding:0 6px;font-weight:700;font-size:13px}
+  .planned{font-size:12px;font-style:italic;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+  .meta{color:var(--muted);font-size:13px;margin:6px 0}
+  .muted{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px;font-weight:650;color:var(--ink)}
+  .pill.P{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .cta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;text-decoration:none;color:var(--ink);background:var(--soft);font-weight:600;font-size:14px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.btn.primary{color:#1d1d1b}}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px} .l{text-align:left}
+  ol.steps{margin:0;padding-left:20px} ol.steps li{margin:4px 0}
+  code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:13px}
+  footer{color:var(--muted);font-size:12.5px;padding:24px;border-top:1px solid var(--line);margin-top:28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCAR-F hands-on workshops</h1>
+  <p class="lead">Self-paced developer workshops for the <b>Claude Certified Architect – Foundations</b> exam. Each workshop builds
+  a small, working slice of a realistic system with the Claude Agent SDK, Claude Code and GitHub, and practises the exam's
+  task statements as you go. Together the three workshops are planned to cover all five domains and all 30 task statements.</p>
+  <p class="muted"><a href="https://github.com/abou7abiba/ccar-f-workshops">Repository on GitHub</a> · <a href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification/486716">Exam Guide (certification page)</a></p>
+</header>
+<main>
+  <h2>Start here</h2>
+  <div class="card"><ol class="steps">
+    <li>Open the <a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/README.md#getting-started">Getting started</a> steps: fork or clone the repository with all its branches.</li>
+    <li>Open <a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/README.md">Workshop 1's README</a> and do its 10-minute <b>Prepare</b> checklist (key, tools, which Academy courses you've done).</li>
+    <li>Do the modules in order. Each module starts with its own timed <b>📚 Learn first</b> and ends with <b>Practise now</b>, a set of exam-style questions.</li>
+    <li>Tick what you finish in the <a href="./CCAR-F_Progress_Tracker.html">Progress Tracker</a> to see your coverage by domain, scenario and exercise.</li>
+  </ol></div>
+
+  <h2>Tools</h2>
+  <div class="grid">
+    <div class="card tool"><a class="big" href="./CCAR-F_Exam_Simulator.html">CCAR-F Exam Simulator</a>
+      <span class="muted">Three 60-question tests in the exam's blueprint, practice and exam modes, per-option explanations, and a practice set per workshop module.</span></div>
+    <div class="card tool"><a class="big" href="./CCAR-F_Progress_Tracker.html">CCAR-F Progress Tracker</a>
+      <span class="muted">Tick off resources and workshop modules; see readiness by domain, scenario and Exam Guide exercise. Saved in your browser.</span></div>
+    <div class="card tool"><a class="big" href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/docs/preparation-resources.md">Preparation Resources</a>
+      <span class="muted">The minimum free resource set (R1–R20, P1–P7) and the matrices that map them to domains, task statements and scenarios.</span></div>
+    <div class="card tool"><a class="big" href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/docs/series-overview.md">Series overview</a>
+      <span class="muted">How the workshops are built, and which workshop practises each task statement.</span></div>
+  </div>
+
+  <h2>Workshops</h2>
+<article class="card"><div class="wtop"><span class="wid">W1</span><h3>Customer support agent “Pine”</h3></div><p class="meta"><span class="pill P" title="Customer Support Resolution Agent">S1</span> Customer Support Resolution Agent · tracks <span class="pill" title="Code Generation with Claude Code">S2</span> <span class="pill" title="Developer Productivity with Claude">S4</span> <span class="pill" title="Claude Code for CI/CD">S5</span> · builds Exam Guide Ex1 (+ part of Ex2)</p><p>“Pine”, a support agent with MCP tools, structured errors, a stop_reason loop, a refund-limit hook, escalation, a /new-tool skill and a Claude Code PR review in CI.</p>
+  <p class="cta"><a class="btn primary" href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/README.md">Start W1: README and the 10-minute Prepare checklist →</a>
+  <a class="btn" href="./CCAR-F_Exam_Simulator.html#set=w1-all">W1 practice set (69 questions)</a></p>
+  <p class="muted">About 4 h 50 core / 8 h 02 full, of which 129 min is reading (no pre-read: each module's
+  “Learn first” has its own). Do the modules in order. Bold task statements are practised as primary.</p>
+  <table><thead><tr><th class="l">Module (guide)</th><th>Scenario</th><th class="l">Task statements</th><th>Reading (min)</th><th>Core / full</th><th>Practice set</th></tr></thead>
+  <tbody><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m0-orientation.md">M0 Orientation</a></td><td>S1</td><td class="l">—</td><td>6</td><td>13 / 23 min</td><td>—</td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m1-claude-code-setup.md">M1 Claude Code setup</a></td><td>S2</td><td class="l"><b>3.1</b>, <b>3.3</b>, <b>3.4</b>, 3.5</td><td>24</td><td>41 / 54 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m1">12 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m2-tools-and-errors.md">M2 Tools and errors</a></td><td>S1</td><td class="l"><b>2.1</b>, <b>2.2</b>, 1.4, 4.3, 5.1, 5.3</td><td>13</td><td>45 / 73 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m2">8 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m3-agentic-loop.md">M3 The agentic loop</a></td><td>S1</td><td class="l"><b>1.1</b>, <b>2.3</b>, 1.7</td><td>24</td><td>46 / 64 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m3">10 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m4-enforcement-in-code.md">M4 Enforcement in code</a></td><td>S1</td><td class="l"><b>1.4</b>, <b>1.5</b></td><td>10</td><td>32 / 57 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m4">8 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m5-judgment-and-context.md">M5 Judgment and context</a></td><td>S1</td><td class="l"><b>5.1</b>, <b>5.2</b>, 1.4, 1.6, 4.1, 4.2</td><td>20</td><td>37 / 62 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m5">8 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/failure-lab.md">Failure lab (optional)</a></td><td>S1</td><td class="l">2.1, 1.4, 1.1, 4.1</td><td>—</td><td>+20 min</td><td>—</td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m6-productivity-skill.md">M6 A productivity skill</a></td><td>S4</td><td class="l"><b>3.2</b>, 2.5</td><td>12</td><td>24 / 35 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m6">8 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/m7-ci-cd.md">M7 CI/CD with Claude Code</a></td><td>S5</td><td class="l"><b>3.6</b>, 4.1, 4.3, 4.6</td><td>20</td><td>42 / 74 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-m7">15 questions</a></td></tr><tr><td class="l"><a href="https://github.com/abou7abiba/ccar-f-workshops/blob/main/w1-customer-support-agent/guide/wrap-up.md">Wrap-up</a></td><td>S1</td><td class="l">—</td><td>—</td><td>10 / 20 min</td><td><a href="./CCAR-F_Exam_Simulator.html#set=w1-all">69 questions</a></td></tr></tbody></table>
+</article>
+<article class="card planned-card"><div class="wtop"><span class="wid">W2</span><h3>Multi-agent research system</h3><span class=planned>planned</span></div><p class="meta"><span class="pill P" title="Multi-Agent Research System">S3</span> Multi-Agent Research System · tracks <span class="pill" title="Code Generation with Claude Code">S2</span> <span class="pill" title="Developer Productivity with Claude">S4</span> <span class="pill" title="Claude Code for CI/CD">S5</span> · builds Exam Guide Ex4 (+ part of Ex2)</p><p>A coordinator with search, analysis and synthesis subagents producing a cited brief.</p><p class="muted">Same model as Workshop 1: reading as you go, tests as the spec, a practice set per module.</p></article>
+<article class="card planned-card"><div class="wtop"><span class="wid">W3</span><h3>Structured data extraction</h3><span class=planned>planned</span></div><p class="meta"><span class="pill P" title="Structured Data Extraction">S6</span> Structured Data Extraction · tracks <span class="pill" title="Code Generation with Claude Code">S2</span> <span class="pill" title="Developer Productivity with Claude">S4</span> <span class="pill" title="Claude Code for CI/CD">S5</span> · builds Exam Guide Ex3 (+ part of Ex2)</p><p>An extraction pipeline with JSON schemas, validation and retry, a Message Batches run and a review queue.</p><p class="muted">Same model as Workshop 1: reading as you go, tests as the spec, a practice set per module.</p></article>
+
+  <h2>Offline</h2>
+  <div class="card"><p class="muted" style="margin:0">Everything here is also in your clone. Open <code>docs/index.html</code>, the simulator or the tracker
+  straight from the <code>docs</code> folder, and read the guides in each workshop's <code>guide</code> folder (in VS Code, open a guide and press
+  <code>Ctrl+Shift+V</code>). To open a practice set offline, run <code>uv run --no-project python ..\tools\practice.py w1-m2</code> from the workshop folder.</p></div>
+</main>
+<footer>Built by <code>tools/site/build_index.py</code> from each workshop's reading plan and the simulator's practice sets; CI checks that it's up to date.</footer>
+</body>
+</html>

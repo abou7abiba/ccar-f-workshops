@@ -13,6 +13,11 @@ exam domains and all 30 task statements.
 
 The [series overview](docs/series-overview.md) maps every task statement to the workshop that practises it.
 
+**Website:** [abou7abiba.github.io/ccar-f-workshops](https://abou7abiba.github.io/ccar-f-workshops/) has the
+start page, the [Exam Simulator](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html)
+and the [Progress Tracker](https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Progress_Tracker.html). The
+same pages are in your clone's `docs/` folder and work offline.
+
 ---
 
 ## Getting started
