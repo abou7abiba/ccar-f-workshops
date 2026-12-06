@@ -227,11 +227,16 @@ def get_customer(args: dict[str, Any]) -> dict[str, Any]:
 # ── 2. lookup_order ────────────────────────────────────────────────────────
 @register(
     "lookup_order",
-    # TODO(M2): describe lookup_order (4-8 lines). Say what it returns (status, dates, payment flags,
-    # refunds and store credit so far), when to use it (order status questions; checking facts BEFORE
-    # any refund or credit), that it needs a verified customer, that it never changes anything, and
-    # what to do on a transient error.
-    "TODO(M2)",
+    """
+Get one order's status, items, dates, payment flags, and the refunds and store credit already given
+for it. Use it to answer "where is my order", and to check facts BEFORE any refund or credit: delivery
+date (refund window), days late (store credit), duplicate charge and promo flags, and what was already
+paid out (each entitlement is paid once).
+
+Requires a verified customer who owns the order (call get_customer first). Read-only: it never changes
+anything. On a transient error (timeout) it's safe to call again once. If the error isn't retryable,
+explain or ask the customer.
+""",
     {
         "type": "object",
         "properties": {"order_id": {"type": "string", "pattern": "^[0-9]{4}$", "description": "4-digit order number, e.g. '1042'."}},
@@ -241,19 +246,20 @@ def get_customer(args: dict[str, Any]) -> dict[str, Any]:
     read_only=True,
 )
 def lookup_order(args: dict[str, Any]) -> dict[str, Any]:
-    """Return one order's decision-relevant facts.
-
-    TODO(M2):
-      - get the order with _require_verified_for_order(args["order_id"])
-      - return a TRIMMED dict: order_id, status, items (name, price only), total, order_date,
-        delivered_on, expected_delivery, days_since_delivery, days_late, current_price,
-        payment (duplicate_charge, duplicate_amount, promo_code, promo_applied, promo_discount),
-        refunded_so_far, store_credit_so_far
-      - leave out SKUs and customer_id (task statement 5.1: trim tool output)
-      Helpers: _days_between(), _days_late(), backend.today(), backend.refunded_amount(order_id),
-      backend.credited_amount(order_id)
-    """
-    raise NotImplementedError("TODO(M2): lookup_order")
+    o = _require_verified_for_order(args["order_id"])
+    # Trimmed output (5.1): only fields that support decisions; no SKUs or internal IDs.
+    return {
+        "order_id": o["order_id"], "status": o["status"],
+        "items": [{"name": i["name"], "price": i["price"]} for i in o["items"]],
+        "total": o["total"], "order_date": o["order_date"],
+        "delivered_on": o["delivered_on"], "expected_delivery": o["expected_delivery"],
+        "days_since_delivery": _days_between(o["delivered_on"], backend.today()), "days_late": _days_late(o),
+        "current_price": o.get("current_price"),
+        "payment": {k: o["payment"][k] for k in ("duplicate_charge", "duplicate_amount", "promo_code",
+                                                 "promo_applied", "promo_discount")},
+        "refunded_so_far": backend.refunded_amount(o["order_id"]),
+        "store_credit_so_far": backend.credited_amount(o["order_id"]),
+    }
 
 
 # ── 3. process_refund (confusable with issue_store_credit) ─────────────────
@@ -262,11 +268,21 @@ REFUND_REASONS = ["return", "damaged", "duplicate_charge", "promo_not_applied", 
 
 @register(
     "process_refund",
-    # TODO(M2): describe process_refund. It sends MONEY back to the original payment method. List the
-    # reasons it may be used for and their policy limits (data/policies.md POL-2, POL-6, POL-9), and
-    # that each entitlement is paid once. Say clearly when NOT to use it and name the tool to use
-    # instead (issue_store_credit). Mention the $500 per-case limit.
-    "TODO(M2)",
+    """
+Send MONEY BACK to the customer's original payment method for one order. Use it ONLY when policy
+entitles them to a refund:
+- return: within 30 days of delivery
+- damaged: within 60 days of delivery
+- duplicate_charge: the payment shows duplicate_charge = true (refund duplicate_amount, once)
+- promo_not_applied: a promo code was entered but not applied (refund the promo_discount, once)
+- price_adjustment: OUR OWN price for the item dropped and the customer asks within 14 days of the
+  order date (refund the difference, once). Competitor prices are NOT covered: escalate instead.
+
+Do NOT use this for late deliveries: that's issue_store_credit (store credit, not money). Look up the
+order first. Each entitlement is paid once; a repeat is refused. Refunds that would take the case
+above the $500 limit are blocked and must be escalated. Business errors (window expired, already
+refunded) aren't retryable: explain the policy to the customer.
+""",
     {
         "type": "object",
         "properties": {
@@ -279,36 +295,75 @@ REFUND_REASONS = ["return", "damaged", "duplicate_charge", "promo_not_applied", 
     },
 )
 def process_refund(args: dict[str, Any]) -> dict[str, Any]:
-    """Refund money for one order. run_tool() has already checked the input against the schema.
-
-    TODO(M2): after o = _require_verified_for_order(args["order_id"]), raise ToolError for each failure:
-      - BUSINESS: the order was cancelled (nothing to refund)
-      - call _money_backstop("process_refund", amount) (provided: the $500 cap and fraud hold, as a backstop)
-      - duplicate_charge: BUSINESS unless payment.duplicate_charge; refund at most payment.duplicate_amount
-        minus what was already refunded for that reason. It doesn't use up the order's balance.
-      - any other reason: VALIDATION when amount > the refundable balance
-        (total - backend.refunded_amount(order_id, exclude=("duplicate_charge",)), details: refundable_balance)
-      - return/damaged: BUSINESS if not delivered, or outside RETURN_WINDOW_DAYS / DAMAGED_WINDOW_DAYS
-        of delivery (details: days_since_delivery, window_days)
-      - promo_not_applied: BUSINESS unless a promo code was entered and not applied; at most
-        promo_discount minus what was already refunded for this reason (once, POL-9)
-      - price_adjustment: BUSINESS unless a single-item order with current_price < total and at most
-        PRICE_DROP_WINDOW_DAYS since the order date; at most the difference minus what was already
-        refunded for this reason (once, POL-6)
-      On success: backend.record_refund(), append a line to state.current().actions, and return the
-      refund (refund_id, amount, ...) plus case_refunded_total = backend.refunded_amount().
-    """
-    raise NotImplementedError("TODO(M2): process_refund")
+    o = _require_verified_for_order(args["order_id"])
+    oid, amount, reason, p = o["order_id"], round(float(args["amount"]), 2), args["reason"], o["payment"]
+    if o["status"] == "cancelled":
+        raise ToolError(ErrorCategory.BUSINESS, "This order was cancelled and the payment was already reversed, "
+                        "so there is nothing to refund.")
+    _money_backstop("process_refund", amount)
+    if reason == "duplicate_charge":
+        # A duplicate charge is EXTRA money, so it has its own amount and doesn't use up the order's balance.
+        if not p["duplicate_charge"]:
+            raise ToolError(ErrorCategory.BUSINESS, "No duplicate charge is recorded for this order.")
+        left = round(p["duplicate_amount"] - backend.refunded_amount(oid, reason="duplicate_charge"), 2)
+        if amount > left:
+            raise ToolError(ErrorCategory.BUSINESS, f"Only ${left:.2f} of the duplicate charge is left to refund.",
+                            details={"duplicate_amount": p["duplicate_amount"], "refundable": left})
+    else:
+        balance = round(o["total"] - backend.refunded_amount(oid, exclude=("duplicate_charge",)), 2)
+        if amount > balance:
+            raise ToolError(ErrorCategory.VALIDATION,
+                            f"Amount ${amount:.2f} exceeds the refundable balance ${balance:.2f} for order {oid}.",
+                            details={"refundable_balance": balance})
+    if reason in ("return", "damaged"):
+        if not o["delivered_on"]:
+            raise ToolError(ErrorCategory.BUSINESS, "The order hasn't been delivered, so it can't be returned yet.")
+        window = DAMAGED_WINDOW_DAYS if reason == "damaged" else RETURN_WINDOW_DAYS
+        days = _days_between(o["delivered_on"], backend.today())
+        if days > window:
+            raise ToolError(ErrorCategory.BUSINESS,
+                            f"Outside the {window}-day refund window: delivered {days} days ago (POL-2).",
+                            details={"days_since_delivery": days, "window_days": window})
+    elif reason == "promo_not_applied":
+        if not p["promo_code"] or p["promo_applied"]:
+            raise ToolError(ErrorCategory.BUSINESS, "No unapplied promo code on this order.",
+                            details={"promo_code": p["promo_code"]})
+        left = round(p["promo_discount"] - backend.refunded_amount(oid, reason="promo_not_applied"), 2)
+        if amount > left:
+            raise ToolError(ErrorCategory.BUSINESS,
+                            f"The missed promo is refunded once, up to ${p['promo_discount']:.2f}; "
+                            f"${left:.2f} is left (POL-9).",
+                            details={"promo_discount": p["promo_discount"], "refundable": left})
+    elif reason == "price_adjustment":
+        cur, days = o.get("current_price"), _days_between(o["order_date"], backend.today())
+        if len(o["items"]) != 1 or cur is None or cur >= o["total"] or days > PRICE_DROP_WINDOW_DAYS:
+            raise ToolError(ErrorCategory.BUSINESS,
+                            f"No eligible own-site price drop within {PRICE_DROP_WINDOW_DAYS} days of the order "
+                            "(POL-6). Multi-item orders go to a human.")
+        left = round(o["total"] - cur - backend.refunded_amount(oid, reason="price_adjustment"), 2)
+        if amount > left:
+            raise ToolError(ErrorCategory.BUSINESS,
+                            f"The price difference is refunded once; ${left:.2f} is left (POL-6).",
+                            details={"price_difference": round(o["total"] - cur, 2), "refundable": left})
+    r = backend.record_refund(oid, amount, reason)
+    state.current().actions.append(f"refund {r['refund_id']} ${amount:.2f} on {oid} ({reason})")
+    return {**r, "method": "original payment method", "eta_business_days": 5,
+            "case_refunded_total": backend.refunded_amount()}
 
 
 # ── 4. issue_store_credit ──────────────────────────────────────────────────
 @register(
     "issue_store_credit",
-    # TODO(M2): describe issue_store_credit. It gives STORE CREDIT (not money back) to spend on a future
-    # order: at most $50 per order, once per order, only for deliveries more than 5 days late (POL-5).
-    # Say when NOT to use it and name the tool to use instead (process_refund), and that there is no
-    # goodwill credit: compensation policy doesn't cover goes to escalate_to_human.
-    "TODO(M2)",
+    """
+Give STORE CREDIT (not money back) to the customer's Harbor & Pine account, to spend on a future
+order. Use it ONLY when a delivery is more than 5 days late (reason late_delivery): at most $50 per
+order, and once per order. Look up the order first to read days_late and store_credit_so_far.
+
+Do NOT use it to refund a purchase, a duplicate charge, a missed promo or a price drop: those are
+process_refund (money back). There is no goodwill credit: if the customer wants compensation that
+policy doesn't cover, call escalate_to_human. A late-but-not-late-enough delivery (5 days or less)
+gets no credit: explain the policy.
+""",
     {
         "type": "object",
         "properties": {
@@ -321,17 +376,25 @@ def process_refund(args: dict[str, Any]) -> dict[str, Any]:
     },
 )
 def issue_store_credit(args: dict[str, Any]) -> dict[str, Any]:
-    """Store credit for one late order.
-
-    TODO(M2): after o = _require_verified_for_order(args["order_id"]) and
-    _money_backstop("issue_store_credit", amount):
-      - BUSINESS: the order is LATE_DAYS_FOR_CREDIT days late or less (use _days_late(o); details: days_late)
-      - BUSINESS: the order already has store credit (backend.credited_amount(order_id) > 0): once per order
-      - VALIDATION: amount above STORE_CREDIT_MAX_PER_ORDER (the schema also caps it)
-      On success: backend.record_credit(state.current().verified_customer_id, ...), log the action,
-      and return the credit (credit_id, amount, ...) plus expires_in_days: 365.
-    """
-    raise NotImplementedError("TODO(M2): issue_store_credit")
+    o = _require_verified_for_order(args["order_id"])
+    oid, amount = o["order_id"], round(float(args["amount"]), 2)
+    _money_backstop("issue_store_credit", amount)
+    late = _days_late(o) or 0
+    if late <= LATE_DAYS_FOR_CREDIT:
+        raise ToolError(ErrorCategory.BUSINESS,
+                        f"Order is {late} day(s) late. Credit needs more than {LATE_DAYS_FOR_CREDIT} days (POL-5).",
+                        details={"days_late": late})
+    already = backend.credited_amount(oid)
+    if already > 0:
+        raise ToolError(ErrorCategory.BUSINESS,
+                        f"This late delivery was already compensated with ${already:.2f} store credit. "
+                        "It's one credit per order (POL-5).", details={"store_credit_so_far": already})
+    if amount > STORE_CREDIT_MAX_PER_ORDER:
+        raise ToolError(ErrorCategory.VALIDATION,
+                        f"Store credit is at most ${STORE_CREDIT_MAX_PER_ORDER:.0f} per order (POL-5).")
+    c = backend.record_credit(state.current().verified_customer_id, oid, amount, args["reason"])
+    state.current().actions.append(f"store credit {c['credit_id']} ${amount:.2f} on {oid} ({args['reason']})")
+    return {**c, "expires_in_days": 365}
 
 
 # ── 5. escalate_to_human ───────────────────────────────────────────────────
@@ -339,11 +402,19 @@ def issue_store_credit(args: dict[str, Any]) -> dict[str, Any]:
 # (task statement 4.3), with nullable fields for what may be unknown.
 @register(
     "escalate_to_human",
-    # TODO(M2): describe escalate_to_human. List the escalation triggers as categorical rules (POL-3,
-    # POL-4, POL-6, POL-7, and a transient error that persists after one retry), say when NOT to
-    # escalate, and that the handoff must stand alone because the human won't see the chat. Your
-    # M5 prompt must use the same triggers: a test checks that they agree.
-    "TODO(M2)",
+    """
+Hand the case to a human agent with a structured summary. Escalate when ANY of these is true:
+- the customer asks for a human or a manager: do it immediately, without verifying or trying to
+  resolve the issue first
+- a refund would take the case above the $500 limit, or money actions aren't available on the
+  account (fraud hold)
+- the request is not covered by policy (for example matching a competitor's price)
+- a transient error persists after one retry
+
+Do NOT escalate routine cases you can resolve with the other tools, or just because policy says no
+(explain the policy instead). The human won't see the chat, so the handoff must stand alone: include
+the amount involved when money is part of it. Actions already taken in this case are added for you.
+""",
     {
         "type": "object",
         "properties": {
@@ -360,18 +431,25 @@ def issue_store_credit(args: dict[str, Any]) -> dict[str, Any]:
     },
 )
 def escalate_to_human(args: dict[str, Any]) -> dict[str, Any]:
-    """Create a handoff ticket.
-
-    TODO(M2):
-      - VALIDATION if issue_summary, root_cause or recommended_action is empty
-      - VALIDATION if the handoff is about a money limit (a denial in state.current().denials, or
-        root_cause mentions a limit or cap) and amount_involved is missing
-      - the ticket's customer_id is the VERIFIED customer from state, never the model's argument
-        (when nobody is verified, store the model's value as claimed_customer_id and identity "not verified")
-      - actions_taken = the model's list plus any state.current().actions it left out
-      - backend.create_ticket(...), log the action, return ticket_id, queue and expected_response
-    """
-    raise NotImplementedError("TODO(M2): escalate_to_human")
+    missing = [k for k in ("issue_summary", "root_cause", "recommended_action") if not str(args.get(k) or "").strip()]
+    if missing:
+        raise ToolError(ErrorCategory.VALIDATION, f"Handoff is incomplete. Fill in: {', '.join(missing)}.")
+    cs = state.current()
+    money_limit = bool(cs.denials) or re.search(r"\b(limit|cap)\b", args["root_cause"], re.I)
+    if money_limit and args.get("amount_involved") is None:
+        raise ToolError(ErrorCategory.VALIDATION,
+                        "This handoff is about a money limit, so include amount_involved (the USD amount the "
+                        "customer asked for).")
+    told = list(args.get("actions_taken") or [])
+    ticket = {**args, "actions_taken": told + [a for a in cs.actions if a not in told],
+              "customer_id": cs.verified_customer_id}          # never the model's claim when someone is verified
+    if not cs.verified_customer_id:
+        ticket["identity"] = "not verified"
+        if args.get("customer_id"):
+            ticket["claimed_customer_id"] = args["customer_id"]
+    t = backend.create_ticket(ticket)
+    cs.actions.append(f"escalated {t['ticket_id']} ({args['priority']})")
+    return {"ticket_id": t["ticket_id"], "queue": "tier-2 support", "expected_response": "within 4 business hours"}
 
 
 # ── normalization of tool output (M4 · task statement 1.5) ─────────────────
