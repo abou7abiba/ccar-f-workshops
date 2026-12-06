@@ -35,13 +35,14 @@ jobs:
         working-directory: w1-customer-support-agent
         run: |
           git diff "origin/${{ github.base_ref }}...HEAD" -- . > /tmp/pr.diff
-          # TODO(M7): run Claude Code headless on the diff and save JSON to /tmp/review.json:
-          #   - claude -p with the prompt from ci/review_prompt.md, the diff on stdin
-          #   - JSON output that follows ci/review_schema.json (two flags)
-          #   - only read-only tools: pre-approve Read, Grep, Glob (--allowedTools) AND deny the rest
-          #     (--disallowedTools "Bash,Edit,Write,WebFetch,WebSearch"): the diff is untrusted input
-          #   - a --max-turns cap and a --model
-          echo "TODO(M7): review step not written yet" && exit 1
+          claude -p "$(cat ci/review_prompt.md)" \
+            --output-format json \
+            --json-schema "$(cat ci/review_schema.json)" \
+            --allowedTools "Read,Grep,Glob" \
+            --disallowedTools "Bash,Edit,Write,WebFetch,WebSearch" \
+            --max-turns 10 \
+            --model "$CLAUDE_MODEL" \
+            < /tmp/pr.diff > /tmp/review.json
       - name: Post the findings
         working-directory: w1-customer-support-agent
         run: python3 ci/post_review.py /tmp/review.json --pr ${{ github.event.pull_request.number }}
