@@ -26,7 +26,24 @@ Rules for stubs (from the review, P0-3): a handler stub raises `NotImplementedEr
 comments and docstrings, never inside strings the tests read; a function that earlier modules call on
 their way (the gate, normalization, case facts) is a pass-through instead.
 
-## Rebuild the branches and tags
+## Publishing updates now that the repository is public (since 2026-12-06)
+
+People have cloned `main` and `solution`, so their history must not be rewritten. For a change that doesn't
+touch the starter or the module code (guides, docs, tools, CI, the site):
+
+```bash
+git switch main          # commit the change here, then:
+git switch solution && git merge --no-ff main -m "Merge main: <what changed>"
+uv run --no-project python tools/retag.py w1 --check   # the tags don't move; they keep their own docs
+git push origin main solution                           # no force
+```
+
+Learners read the guides and docs from `main`, so it doesn't matter that a checkpoint tag keeps older docs.
+Keep the reference tree used by `build_variants.py` in step (it's the tip of `solution` after the merge), so
+`build_variants.py --check` still passes. Rebuild the branches and move the tags (next section) only when a
+module's code changes, and announce it, because it needs a force-push.
+
+## Rebuild the branches and tags (only when module code changes)
 
 ```bash
 git worktree add ../ref solution                       # the reference tree
@@ -106,8 +123,11 @@ published with the page. To add a set for a new module, add it to `sets.json`, r
 
 ## Publishing
 
-- **GitHub Pages** serves the simulator: Settings → Pages → *Deploy from a branch* → `main`, folder
-  `/docs`. `docs/.nojekyll` makes Pages serve the files as they are. The guides link
+- **GitHub Pages** serves `docs/`: Settings → Pages → *Deploy from a branch* → `main`, folder
+  `/docs`. `docs/.nojekyll` makes Pages serve the files as they are (Markdown isn't rendered, so the site
+  links Markdown docs on GitHub). The site's start page is `docs/index.html`
+  (https://abou7abiba.github.io/ccar-f-workshops/), built by `tools/site/build_index.py` from the reading
+  plans and the simulator's sets; CI runs it with `--check`. The guides link
   `https://abou7abiba.github.io/ccar-f-workshops/CCAR-F_Exam_Simulator.html#set=…`.
 - Keep `.env` out of every commit (it's in `.gitignore`); credentials live only in local `.env` files
   and in repository secrets.
