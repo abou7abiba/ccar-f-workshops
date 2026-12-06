@@ -454,6 +454,42 @@ def escalate_to_human(args: dict[str, Any]) -> dict[str, Any]:
     return {"ticket_id": t["ticket_id"], "queue": "tier-2 support", "expected_response": "within 4 business hours"}
 
 
+# ── 6. get_return_label (added in M6 with the /new-tool skill) ───────────────
+@register(
+    "get_return_label",
+    """
+Create a prepaid RETURN SHIPPING LABEL so the customer can send an item back. Use it when a verified
+customer wants to return a delivered item that is still inside the return window (30 days from
+delivery, 60 for damaged items), usually right before or after process_refund with reason return
+or damaged.
+
+Do NOT use it for items that haven't been delivered, for duplicate charges or promo refunds (nothing
+is shipped back), or to compensate a late delivery. Returns label_id, carrier and a QR code link.
+""",
+    {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "pattern": "^[0-9]{4}$"},
+            "damaged": {"type": "boolean", "description": "True if the customer reports the item arrived damaged (60-day window)."},
+        },
+        "required": ["order_id"],
+        "additionalProperties": False,
+    },
+)
+def get_return_label(args: dict[str, Any]) -> dict[str, Any]:
+    o = _require_verified_for_order(args["order_id"])
+    if not o["delivered_on"]:
+        raise ToolError(ErrorCategory.BUSINESS, "The order hasn't been delivered, so there is nothing to return yet.")
+    window = DAMAGED_WINDOW_DAYS if args.get("damaged") else RETURN_WINDOW_DAYS
+    days = _days_between(o["delivered_on"], backend.today())
+    if days > window:
+        raise ToolError(ErrorCategory.BUSINESS, f"Outside the {window}-day return window: delivered {days} days ago (POL-2).",
+                        details={"days_since_delivery": days, "window_days": window})
+    lb = backend.create_return_label(o["order_id"])
+    state.current().actions.append(f"return label {lb['label_id']} for {o['order_id']}")
+    return lb
+
+
 # ── normalization of tool output (M4 · task statement 1.5) ─────────────────
 MONEY_KEYS = {"amount", "total", "price", "current_price", "promo_discount", "duplicate_amount", "refunded_so_far",
               "store_credit_so_far", "refundable", "refundable_balance", "case_refunded_total", "amount_involved"}
