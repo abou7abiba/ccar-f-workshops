@@ -1,9 +1,19 @@
 ---
 paths:
-  - "TODO(M1): a glob that matches only the tool files, e.g. src/support_agent/tools*.py"
+  - "src/support_agent/tools*.py"
 ---
 # Writing support tools
 
-TODO(M1): 4-6 bullet rules Claude must follow when it edits tool files: the description template,
-schema conventions, the identity gate, error categories, limits from policy.py, one payout per
-entitlement (check the ledger), trimmed outputs, and money tools (MONEY_TOOLS, _money_backstop).
+- Description template: what it does → when to use it → when NOT to use it (name the tool to use
+  instead) → what it returns. Aim for 4–8 lines. The model chooses tools from these words.
+- Inputs: JSON Schema with `required`, `enum` for closed sets, `pattern` for IDs, and
+  `"additionalProperties": false`.
+- Any tool that reads or acts on an order calls `_require_verified_for_order(order_id)` first.
+- Errors: raise `ToolError` with the right category. transient = retry may work (timeouts);
+  validation = fix the input; business = a policy says no; permission = not allowed (identity).
+  Don't catch your own bugs: `run_tool()` reports them as `internal` errors.
+- Limits come from `policy.py` (e.g. `REFUND_CAP_USD`), never a number typed into a tool.
+- Each entitlement is paid once: check the ledger (`backend.refunded_amount(order_id, reason=…)`).
+- Return only the fields the agent needs to decide. Leave out SKUs and internal IDs.
+- A tool that moves money goes in `MONEY_TOOLS` in hooks.py (the hook matcher is built from it) and
+  calls `_money_backstop()` before recording anything.
