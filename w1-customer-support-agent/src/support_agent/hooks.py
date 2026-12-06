@@ -39,19 +39,21 @@ def short_name(tool_name: str) -> str:
 
 
 def check_money_action(tool_name: str, tool_input: dict[str, Any], cs: case_state.CaseState) -> str | None:
-    """Return a denial reason if the call breaks POL-3/POL-4, else None.
-
-    The reason string is what the model reads after the denial, so it must say which policy blocked
-    the call, that it must not retry or split the amount, and that the next step is escalate_to_human.
-    """
+    """Return a denial reason if the call breaks POL-3/POL-4, else None."""
     name = short_name(tool_name)
     if name not in MONEY_TOOLS:
         return None
-    # TODO(M4) POL-4: if cs.fraud_hold → return a reason starting "BLOCKED by policy POL-4:" (no refunds
-    #                 or credits; escalate with priority high; don't tell the customer why)
-    # TODO(M4) POL-3: for process_refund, if cs.refunded_total + amount > REFUND_CAP_USD → return a reason
-    #                 starting "BLOCKED by policy POL-3:" (cumulative per case, so a split $400 + $250 is
-    #                 blocked too; cs.refunded_total reads the backend ledger)
+    if cs.fraud_hold:
+        return ("BLOCKED by policy POL-4: refunds and store credit aren't available for this account. "
+                "Do not retry. Call escalate_to_human with priority 'high' and a complete handoff. "
+                "Don't tell the customer why.")
+    if name == "process_refund":
+        amount = float(tool_input.get("amount") or 0)
+        projected = round(cs.refunded_total + amount, 2)      # refunded_total reads the backend ledger
+        if projected > REFUND_CAP_USD:
+            return (f"BLOCKED by policy POL-3: this refund would bring the case total to ${projected:.2f}, above "
+                    f"the ${REFUND_CAP_USD:.0f} limit for autonomous refunds. Do not retry or split the amount. "
+                    "Call escalate_to_human with amount_involved, the reason and a recommended action.")
     return None
 
 
@@ -61,11 +63,10 @@ async def pre_tool_use(input_data: dict[str, Any], tool_use_id: str | None, cont
     reason = check_money_action(input_data["tool_name"], tool_input, case_state.current())
     if reason is None:
         return {}
-    # TODO(M4): call record_denial(input_data["tool_name"], tool_input, reason), then return the SDK
-    #   deny decision. Shape (R12 → Agent SDK hooks page):
-    #   {"hookSpecificOutput": {"hookEventName": "PreToolUse",
-    #                           "permissionDecision": ..., "permissionDecisionReason": ...}}
-    return {}
+    record_denial(input_data["tool_name"], tool_input, reason)
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                   "permissionDecision": "deny",
+                                   "permissionDecisionReason": reason}}
 
 
 def record_denial(tool_name: str, tool_input: dict[str, Any], reason: str) -> None:
@@ -107,12 +108,10 @@ def audit_tool_result(tool_name: str, tool_input: dict[str, Any], result: Any, i
 
 async def post_tool_use(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
     """Agent SDK PostToolUse hook: audit every support tool result. Return {} to leave the output as is.
-
-    TODO(M4): get (result, is_error) with _payload_of(input_data.get("tool_response")), then record it
-    with audit_tool_result(input_data["tool_name"], input_data.get("tool_input") or {}, result, is_error).
-    (To REPLACE what the model sees you'd return hookSpecificOutput.updatedToolOutput. Here run_tool()
-    already normalizes the output, so both loops get the same data.)
-    """
+    (To REPLACE what the model sees you'd return hookSpecificOutput.updatedToolOutput. Here the tools
+    already normalize their own output in run_tool(), so both loops get the same data.)"""
+    result, is_error = _payload_of(input_data.get("tool_response"))
+    audit_tool_result(input_data["tool_name"], input_data.get("tool_input") or {}, result, is_error)
     return {}
 
 

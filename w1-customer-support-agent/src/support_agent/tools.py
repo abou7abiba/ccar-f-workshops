@@ -109,17 +109,19 @@ def _not_on_account(order_id: str) -> ToolError:
 
 
 def _require_verified_for_order(order_id: str) -> dict:
-    """POL-1 prerequisite gate (M4). Return the order if the verified customer owns it.
-
-    TODO(M4): raise ToolError(ErrorCategory.PERMISSION, ...) when no customer is verified yet
-    (state.current().verified_customer_id is None), with a message that tells the agent to call
-    get_customer first. If the order belongs to another customer, raise the SAME error as for an
-    unknown order (_not_on_account), so nobody can probe which order numbers exist.
-    """
+    """POL-1 prerequisite gate (M4). Account data and actions need a verified customer
+    who owns the order. Enforced in code, so the model can't talk its way past it."""
+    cs = state.current()
+    if not cs.verified_customer_id:
+        raise ToolError(ErrorCategory.PERMISSION,
+                        "Customer identity is not verified. Call get_customer with the customer's email plus "
+                        "their order number or the last 4 digits of their phone first.")
     order = backend.get_order(order_id)
-    if order is None:
+    # Unknown order and someone else's order get the SAME answer, so nobody can probe which
+    # order numbers exist.
+    if order is None or order["customer_id"] != cs.verified_customer_id:
         raise _not_on_account(order_id)
-    return order  # ⚠ no identity check yet: any order can be read and refunded
+    return order
 
 
 def _money_backstop(tool: str, amount: float) -> None:
@@ -458,14 +460,21 @@ MONEY_KEYS = {"amount", "total", "price", "current_price", "promo_discount", "du
 
 
 def normalize_tool_output(payload: Any, key: str | None = None) -> Any:
-    """Make every tool result consistent before the model reasons over it (M4 · task statement 1.5).
-
-    TODO(M4): a pure function. Walk dicts and lists; for a number (not a bool) under a key that
-      - ends in "_at" (Unix epoch seconds) → an ISO 8601 UTC string, e.g. "2026-12-01T12:00:00Z"
-      - is in MONEY_KEYS → round(float(value), 2)
-    Return everything else unchanged. run_tool() already calls it on every successful result.
-    """
-    return payload  # ⚠ pass-through until M4
+    """Make every tool result consistent before the model reasons over it (pure, deterministic):
+      - any "..._at" field given in Unix epoch seconds → ISO 8601 UTC, e.g. "2026-12-01T12:00:00Z"
+      - money fields (MONEY_KEYS) → rounded to cents
+    run_tool() applies it to every successful result, so both loops get the same data."""
+    if isinstance(payload, dict):
+        return {k: normalize_tool_output(v, k) for k, v in payload.items()}
+    if isinstance(payload, list):
+        return [normalize_tool_output(v, key) for v in payload]
+    if isinstance(payload, bool) or not isinstance(payload, (int, float)) or key is None:
+        return payload
+    if key.endswith("_at"):
+        return datetime.fromtimestamp(payload, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if key in MONEY_KEYS:
+        return round(float(payload), 2)
+    return payload
 
 
 # ── dispatcher used by both loops (PROVIDED) ─────────────────────────────────
